@@ -1,0 +1,2104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="format-detection" content="telephone=no">
+<title>AI 강의 일정 예약</title>
+<meta name="description" content="AI 강의 일정 예약 — 강의 일정 후보 시간을 보내면 클라이언트가 되는 시간을 골라 예약을 확정하는 앱">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E293B'/%3E%3Crect x='14' y='18' width='36' height='32' rx='5' fill='%23fff'/%3E%3Crect x='14' y='18' width='36' height='9' rx='4' fill='%23CBD5E1'/%3E%3Ccircle cx='24' cy='36' r='3' fill='%231E293B'/%3E%3Ccircle cx='32' cy='36' r='3' fill='%231E293B'/%3E%3Ccircle cx='40' cy='36' r='3' fill='%231E293B'/%3E%3Ccircle cx='24' cy='44' r='3' fill='%231E293B'/%3E%3Ccircle cx='32' cy='44' r='3' fill='%231E293B'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light only;
+  --bg:#F7F8FA;
+  --card:#FFFFFF;
+  --ink:#111827;
+  --ink-2:#374151;
+  --muted:#6B7280;
+  --line:#E5E7EB;
+  --line-strong:#D1D5DB;
+  --accent:#1E293B;
+  --accent-dark:#0F172A;
+  --accent-ink:#1B365D;
+  --accent-soft:#EFF3F8;
+  --accent-line:#C3CFE0;
+  --accent-mid:#D7E2F0;
+  --danger:#B91C1C;
+  --danger-soft:#FEF2F2;
+  --danger-line:#F1C4C4;
+  --danger-ink:#7F1D1D;
+  --radius:18px;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Roboto, sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:anywhere;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,p{margin:0}
+a{color:var(--accent)}
+::selection{background:var(--accent-soft)}
+
+/* ---------- layout ---------- */
+.wrap{max-width:720px;margin:0 auto;padding:14px 16px 44px;display:flex;flex-direction:column;gap:14px}
+.wrap.wide{max-width:1060px}
+.wrap.fill{min-height:calc(100dvh - 60px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+@media(min-width:900px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 16px;min-width:0}
+@media(min-width:600px){.card{padding:20px 20px}}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg)}
+.topbar-in{max-width:1060px;margin:0 auto;height:60px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.brand-name{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.conn-badge{display:inline-flex;align-items:center;min-height:44px;padding:0;border:none;background:transparent;-webkit-tap-highlight-color:transparent}
+.conn-badge .pill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
+.conn-badge.on .pill{background:var(--accent-soft);border-color:transparent;color:var(--accent-ink)}
+.conn-badge.demo .pill{background:#111827;border-color:#111827;color:#fff}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;flex:none}
+
+/* ---------- page head ---------- */
+.page-head{display:flex;align-items:center;gap:4px;max-width:1060px;width:100%;margin:0 auto;padding:6px 16px 0;min-height:54px}
+.page-title{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.icon-btn{width:44px;height:44px;flex:none;border-radius:12px;border:none;background:transparent;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.icon-btn:hover{background:#ECEEF1}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-weight:600;font-size:15px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;background:transparent;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s,transform .05s}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.light{background:#fff;color:var(--ink);border-color:var(--line-strong)}
+.btn.light:hover{border-color:var(--accent-line)}
+.btn.ghost{background:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:#ECEEF1}
+.btn.danger{background:var(--danger);color:#fff}
+.btn.danger-ghost{background:transparent;color:var(--danger)}
+.btn.danger-ghost:hover{background:var(--danger-soft)}
+.btn.on-accent{background:#fff;color:var(--accent)}
+.btn.on-accent-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.btn.sm{min-height:44px;padding:0 12px;font-size:14px;border-radius:11px}
+.btn.lg{min-height:52px;padding:0 20px;font-size:16px;border-radius:14px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-row.center{justify-content:center}
+
+/* ---------- form ---------- */
+.lbl{display:block;font-size:13.5px;font-weight:600;color:var(--ink-2);margin:16px 0 6px}
+.lbl .ico{vertical-align:-2.5px;margin-right:5px;color:var(--muted)}
+.lbl.first{margin-top:0}
+.opt{font-weight:500;color:var(--muted);margin-left:2px}
+.req{color:var(--accent);margin-left:2px;font-weight:800}
+.input{display:block;width:100%;min-height:48px;padding:12px 14px;border:1px solid var(--line-strong);border-radius:12px;background:#fff;font-size:16px;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+.input::placeholder{color:#6B7280;opacity:1}
+.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,54,93,.16)}
+textarea.input{resize:vertical;min-height:78px;line-height:1.5}
+.err{color:var(--danger);font-size:13.5px;font-weight:600;margin-top:6px;min-height:0}
+.err:empty{display:none}
+.two-col{display:flex;flex-direction:column}
+@media(min-width:560px){.two-col{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;font-size:14px;font-weight:600;color:var(--ink-2);-webkit-tap-highlight-color:transparent}
+.chip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+
+/* ---------- icons ---------- */
+.ico{display:inline-block;flex:none;vertical-align:middle}
+.ico.spin{animation:spin .9s linear infinite}
+
+/* ---------- headings & hints ---------- */
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sec-head h2{display:inline-flex;align-items:center;gap:7px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.sec-head h2 .ico{color:var(--accent-ink)}
+.hint{font-size:13.5px;color:var(--muted);line-height:1.5}
+.hint.center{text-align:center}
+.hintbox{padding:16px 14px;border-radius:14px;background:var(--bg);color:var(--muted);font-size:14px;text-align:center;line-height:1.5}
+
+/* ---------- home ---------- */
+.home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:6px}
+.home-title{font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.home-sub{font-size:14px;color:var(--muted);margin-top:4px}
+.home-actions{display:flex;gap:8px;margin-left:auto}
+.room-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:760px){.room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.room-card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;min-height:44px;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s}
+.room-card:hover{border-color:var(--accent-line);box-shadow:0 2px 10px rgba(17,24,39,.05)}
+.room-card.responded{border-color:#B8D6C2;border-left:3px solid #6FA482;padding-left:14px}
+.room-card.responded:hover{border-color:#8FB99D}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.rc-date{font-size:13px;color:var(--muted);white-space:nowrap}
+.rc-title{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.rc-main{margin-top:8px;font-size:15px;font-weight:600;color:var(--ink-2)}
+.rc-main.muted{color:var(--muted);font-weight:500}
+.rc-main.win{color:var(--accent)}
+.rc-sub{margin-top:3px;font-size:13px;color:var(--muted)}
+.empty-card{border:1px dashed var(--line-strong);border-radius:18px;padding:34px 18px;text-align:center;color:var(--muted);font-size:15px;background:rgba(255,255,255,.65);display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty-ico{display:inline-flex;align-items:center;justify-content:center;color:var(--accent-line)}
+.foot-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px}
+.error-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;border-radius:14px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger-ink);font-size:14px;font-weight:600}
+
+.badge{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.badge .ico{margin-left:-1px}
+.badge.open{background:var(--accent-soft);color:var(--accent-ink)}
+.badge.responded{background:#DDEEE3;border:1px solid #8FB99D;color:#2F6644;padding:0 9px;gap:4px}
+.badge.confirmed{background:var(--accent);color:#fff}
+.badge.closed{background:#EEF0F3;color:#4B5563}
+
+/* ---------- setup ---------- */
+.setup h1{font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.setup .sub{font-size:14.5px;color:var(--ink-2);margin-bottom:18px}
+.steps{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;gap:12px;align-items:flex-start}
+.step-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.steps b{display:block;font-size:15.5px;font-weight:700}
+.steps p b{display:inline;font-size:inherit;font-weight:700;color:var(--ink)}
+.steps p{margin:2px 0 0;font-size:14px;color:var(--ink-2);line-height:1.6}
+.steps a{font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#EFF1F4;border-radius:5px;padding:1px 5px;word-break:keep-all}
+
+/* ---------- weekly time-block grid ---------- */
+.wk-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 10px}
+.wk-btn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+.wk-btn:hover:not(:disabled){background:var(--accent-soft);border-color:var(--accent-line);color:var(--accent-ink)}
+.wk-btn:disabled{opacity:.32;cursor:default}
+.wk-nav.single .wk-btn{display:none}
+.wk-label{flex:1;min-width:0;text-align:center;font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;line-height:1.3}
+.wk-label small{display:block;font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:0}
+.tb{display:grid;grid-template-columns:36px repeat(7,minmax(0,1fr));gap:3px;align-items:stretch;min-width:0}
+@media(min-width:560px){.tb{grid-template-columns:46px repeat(7,minmax(0,1fr));gap:4px}}
+.tb-day{appearance:none;-webkit-appearance:none;border:1px solid transparent;background:transparent;border-radius:10px;padding:3px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-width:0;min-height:48px;line-height:1.15;color:var(--ink);-webkit-tap-highlight-color:transparent}
+button.tb-day{cursor:pointer;transition:background .15s}
+button.tb-day:hover{background:#EEF1F5}
+.tb-dow{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.tb-dnum{font-size:16px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tb-day.we .tb-dnum{color:var(--ink-2)}
+.tb-day.today{background:var(--accent-soft);border-color:var(--accent-line)}
+.tb-day.today .tb-dow,.tb-day.today .tb-dnum{color:var(--accent-ink)}
+.tb-day.off .tb-dow,.tb-day.off .tb-dnum{color:#9CA3AF}
+.tb-time{display:flex;align-items:center;justify-content:flex-end;padding-right:2px;font-size:10px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap;min-height:34px}
+.tb-time.hour{color:var(--ink-2);font-weight:700}
+.tb-cell{width:100%;min-width:0;height:34px;border-radius:8px;border:1px solid transparent;background:#F1F4F8;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1;color:transparent;transition:background .1s,border-color .1s,color .1s;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+@media(min-width:560px){.tb-cell{height:36px}}
+.tb.u30 .tb-cell{height:29px}
+.tb.u30 .tb-time{min-height:29px}
+button.tb-cell{cursor:pointer}
+.tb-cell.we{background:#EBEFF4}
+button.tb-cell:hover{border-color:var(--accent-line);background:#E1E8F1}
+.tb-cell.off{background:#F1F3F5;border-color:transparent;pointer-events:none}
+.tt-card .tb-cell.off{background:#F4F5F7}
+.tb-cell.on,button.tb-cell.on:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.tb-cell.on::after{content:"✓";font-size:12.5px;line-height:1}
+/* client grid — 가능(차분한 세이지 그린) → 선택(차분한 로즈 레드) */
+.tb-cell.free{background:#DDEEE3;border-color:#8FB99D}
+.tb-cell.free::after{content:"";width:5px;height:5px;border-radius:50%;background:#4D8A63}
+button.tb-cell.free:hover{background:#D0E6D7;border-color:#6FA482}
+.tb-cell.free.on,button.tb-cell.free.on:hover{background:#C96A63;border-color:#B0534C;color:#fff}
+.tb-cell.free.on::after{content:"✓";width:auto;height:14px;border-radius:0;background:none;color:#fff}
+/* host detail — 열림(초록) / 응답 수(빨강 농도) / 확정(네이비 굵은 테두리) */
+.tb-cell.l0{background:#DDEEE3;border-color:#8FB99D;color:#2F5D42}
+.tb-cell.l1{background:#E9B3AE;border-color:#D69B95;color:#5A2622}
+.tb-cell.l2{background:#D68881;border-color:#C77972;color:#3F1916}
+.tb-cell.lmax{background:#C4655E;border-color:#AC514A;color:#fff}
+.tb-cell.picked{background:#1E293B;border-color:#1E293B;color:#fff;outline:2px solid #1E293B;outline-offset:1px}
+.tb-area.paint-mode .tb-cell{touch-action:none}
+.tb-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:12px;font-weight:600;color:var(--muted)}
+.tb-legend span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.tb-legend i{width:13px;height:13px;border-radius:4px;display:inline-block;flex:none;border:1px solid transparent}
+.sw.open0{background:#DDEEE3;border-color:#8FB99D}
+.sw.l1{background:#E9B3AE}
+.sw.l2{background:#D68881}
+.sw.lmax{background:#C4655E}
+.sw.resp{background:#C4655E}
+.sw.picked{background:#fff;border:2px solid #1E293B}
+.sw.free{background:#DDEEE3;border-color:#8FB99D}
+.sw.on{background:#C96A63;border-color:#B0534C}
+.sw.hoston{background:var(--accent)}
+.sw.off{background:#F1F3F5;border-color:#E5E7EB}
+.tt-week + .tt-week{margin-top:16px}
+.tt-week-label{font-size:13.5px;font-weight:700;color:var(--ink-2);letter-spacing:-.01em;margin:0 2px 6px}
+.quick-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.mini{min-height:44px;padding:0 13px;border-radius:999px;border:1px solid var(--line-strong);background:#fff;font-size:13px;font-weight:600;color:var(--ink-2);-webkit-tap-highlight-color:transparent}
+.mini:hover{border-color:var(--accent);color:var(--accent)}
+.mini[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ---------- slots / seg ---------- */
+.seg{display:inline-flex;background:#EEF0F3;border-radius:12px;padding:3px;gap:2px}
+.seg button{min-height:42px;padding:0 14px;border:none;border-radius:9px;background:transparent;font-size:13.5px;font-weight:700;color:var(--ink-2);-webkit-tap-highlight-color:transparent}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(17,24,39,.14)}
+
+/* ---------- sticky bottom bar ---------- */
+.sticky-bar{position:sticky;bottom:0;z-index:15;margin-top:auto;padding:10px 0 calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top, var(--bg) 74%, rgba(247,248,250,0))}
+.sticky-in{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:9px 9px 9px 16px;box-shadow:0 4px 18px rgba(17,24,39,.08)}
+.sticky-in .sum{font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+@media(max-width:359px){.sticky-in .sum{display:none}.sticky-in{justify-content:flex-end}.sticky-in .btn{flex:1}}
+
+/* ---------- detail ---------- */
+.room-head .rh-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.rh-id{font-size:12px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.rh-title{font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.3}
+.rh-meta{font-size:13.5px;color:var(--muted);margin-top:6px}
+.rh-note{margin-top:10px;padding:11px 13px;border-radius:12px;background:var(--bg);font-size:14.5px;color:var(--ink-2);white-space:pre-wrap;line-height:1.55}
+.confirm-card{background:var(--accent);color:#fff;border-radius:20px;padding:20px 18px;display:flex;flex-direction:column;gap:3px}
+.cc-label{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:13px;font-weight:700;opacity:.88}
+.cc-when{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.28}
+.cc-sub{font-size:13.5px;opacity:.85}
+.cc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.link-box{margin-top:10px;padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;font-size:13px;line-height:1.5;color:var(--ink-2);word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-user-select:all;user-select:all}
+.demo-note{margin-top:10px}
+.ov-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:14px}
+.ov-row + .ov-row{margin-top:8px}
+.ov-row.top{border-color:var(--accent-line);background:#F5F8FC}
+.ov-row.picked{border-color:var(--accent)}
+.ov-main{min-width:0;flex:1 1 150px}
+.ov-when{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.ov-names{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.who{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:600;white-space:nowrap}
+.ov-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.ov-count{font-size:13px;font-weight:700;color:var(--accent-ink);white-space:nowrap}
+.picked-tag{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:700}
+.resp{padding:12px 0}
+.resp:first-of-type{padding-top:2px}
+.resp + .resp{border-top:1px solid var(--line)}
+.resp-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.resp-name{font-size:16px;font-weight:700}
+.resp-time{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.resp-contact{font-size:14px;color:var(--ink-2);margin-top:2px}
+.resp-memo{font-size:14px;color:var(--ink-2);margin-top:6px;background:var(--bg);border-radius:10px;padding:8px 10px;white-space:pre-wrap}
+.resp-slots{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.slot-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 9px;border-radius:8px;background:#F1F3F5;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.danger-box{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--danger-soft);border:1px solid var(--danger-line)}
+.danger-box p{font-size:14px;color:var(--danger-ink);line-height:1.5}
+.refresh-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.refresh-time{font-size:13px;color:var(--muted)}
+.spin-mini{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+.refresh-err{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger-ink);font-size:13px;line-height:1.45}
+.refresh-err span{flex:1;min-width:0}
+.refresh-err .btn{flex:0 0 auto}
+
+/* ---------- client ---------- */
+.client-wrap{max-width:620px;margin:0 auto;padding:22px 16px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-height:100dvh}
+.client-wrap.center-col{padding-top:30vh;align-items:center;text-align:center}
+.client-head{display:flex;flex-direction:column;gap:6px;padding:4px 2px 0}
+.kicker{display:inline-flex;align-items:center;align-self:flex-start;gap:6px;padding:5px 11px 5px 9px;border-radius:999px;background:var(--accent-soft);border:1px solid var(--accent-line);font-size:13px;font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--accent-ink)}
+.kicker .ico{color:var(--accent-ink)}
+.client-title{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.28}
+.client-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 11px 0 9px;border-radius:999px;background:#ECEFF2;font-size:12.5px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.tag .ico{color:#4B5563}
+.note-box{margin-top:8px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;font-size:14.5px;color:var(--ink-2);white-space:pre-wrap;line-height:1.55}
+.recall{padding:10px 14px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:13.5px;font-weight:600}
+.c-h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.35;margin-bottom:4px}
+.c-h2 .ico{color:var(--accent-ink)}
+.done{padding-top:34px}
+.done-mark{width:66px;height:66px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;margin:6px auto 0;flex:none}
+.done-mark.soft{background:var(--accent-soft);color:var(--accent-ink)}
+.done-title{font-size:25px;font-weight:800;letter-spacing:-.03em;text-align:center;margin-top:6px;line-height:1.3}
+.done-sub{font-size:15px;color:var(--ink-2);text-align:center}
+.sum-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;font-size:15px}
+.sum-row:first-child{padding-top:0}
+.sum-row:last-child{padding-bottom:0}
+.sum-row + .sum-row{border-top:1px solid var(--line)}
+.sum-row.col{flex-direction:column;gap:6px}
+.sum-k{color:var(--muted);font-size:13.5px;font-weight:600;white-space:nowrap}
+.sum-v{font-weight:600;text-align:right}
+.sum-row.col .sum-v{text-align:left}
+.sum-slots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.sum-slots li{padding-left:14px;position:relative}
+.sum-slots li::before{content:"";position:absolute;left:2px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.error-card{text-align:center;padding:28px 18px}
+.error-card h1{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.error-ico{width:52px;height:52px;border-radius:50%;background:var(--danger-soft);color:var(--danger);font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.error-card .btn{margin-top:16px}
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- demo bar & toast ---------- */
+.demo-bar{position:fixed;top:0;left:0;right:0;z-index:50;height:36px;display:flex;align-items:center;justify-content:center;background:#111827;color:#fff;font-size:13px;font-weight:700;letter-spacing:-.01em;padding:0 12px;text-align:center}
+.demo-bar[hidden]{display:none}
+body.has-demo{padding-top:36px}
+body.has-demo .topbar{top:36px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:60;max-width:calc(100vw - 28px);width:max-content;background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:14.5px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 10px 28px rgba(17,24,39,.22);line-height:1.45}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:359px){
+  .wrap{padding-left:13px;padding-right:13px}
+  .card{padding:16px 13px}
+  .home-title{font-size:22px}
+  .cc-when{font-size:21px}
+  .client-title{font-size:23px}
+}
+</style>
+</head>
+<body>
+<div id="demoBar" class="demo-bar" hidden>미리보기(저장 안 됨) · 실제 서버에는 저장되지 않아요</div>
+<main id="app"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px;text-align:center">이 화면은 자바스크립트가 켜져 있어야 동작해요.</p></noscript>
+<script>
+(function(){
+'use strict';
+
+/* =====================================================================
+   AI 강의 일정 예약 (meet-sync) — 단일 HTML 앱
+   - 주최자 모드: 기본 화면 (?mode=host 또는 파라미터 없음)
+   - 클라이언트 모드: ?room=ROOM_ID&api=웹앱주소  (로그인 불필요)
+   - 미리보기: ?demo=1 (브라우저 임시 저장소, 실제 서버에 저장 안 됨)
+   저장은 구글 시트 + Apps Script 웹앱(Code.gs)으로 해요.
+   ===================================================================== */
+
+var SHEET_URL = 'https://docs.google.com/spreadsheets/d/1w5dlOLHp_yXx-oHj0HdhW8Px3QwpHx05_W9AIkzSoQ0/edit';
+var DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwl8rg9TuQ6INt9iUi07BGxMiQ-0BQcN5bjWuPbsfJe8zsfO1om3K4UyQOVEEPctj4iaQ/exec';
+var LS = {
+  api: 'meetSync.api.v1',
+  host: 'meetSync.host.v1',
+  demo: 'meetSync.demo.v1',
+  resp: function(roomId){ return 'meetSync.resp.' + roomId; }
+};
+var DAY = ['일','월','화','수','목','금','토'];
+var HOUR_START = 9, HOUR_END = 20;
+
+/* 무료 Lucide/Feather 스타일 인라인 SVG 아이콘 — 외부 CDN 없이 이 파일 안에서만 그린다. */
+var ICONS = {
+  'calendar-check': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  'calendar-days': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  'clock': '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  'message-square': '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  'check': '<path d="M20 6 9 17l-5-5"/>',
+  'plus': '<path d="M5 12h14M12 5v14"/>',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'external-link': '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  'refresh-cw': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>',
+  'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  'link-2': '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+  'check-circle-2': '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>'
+};
+function icon(name, size){
+  var s = size || 18;
+  return '<svg class="ico" data-icon="' + name + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
+}
+
+/* ---------------- state ---------------- */
+var S = {
+  mode: 'host', view: 'home', demo: false,
+  apiUrl: '', apiInput: '', connected: false, connInfo: null, connError: '',
+  rooms: [], roomsLoading: false, roomsError: '',
+  currentId: '', room: null, responses: [], detailLoading: false, detailRefreshing: false, detailError: '', detailSnap: '', lastRefresh: '', confirmDelete: false,
+  busy: false, saving: false, roomId: ''
+};
+var draft = { title: '', durationMin: 60, note: '', dates: new Set(), slots: new Set(), unit: 60, weekStart: '', paintMode: false };
+var C = { loading: true, error: '', noRetry: false, room: null, phase: 'pick', picked: new Set(), name: '', contact: '', memo: '', errors: {}, submitting: false, lastResult: null, recalled: false, weekStart: '' };
+
+var dragSlot = null;
+var lastSlotPointerAt = 0;
+var toastTimer = null;
+
+/* ---------------- dom helpers ---------------- */
+function $(sel, root){ return (root || document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function esc(s){
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c){
+    return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+  });
+}
+function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function scrollTop(){ try { window.scrollTo(0, 0); } catch(e){} }
+function setUrlDemo(on){
+  try {
+    if (location.protocol === 'file:') return;
+    var url = location.pathname + (on ? '?demo=1' : '');
+    history.replaceState(null, '', url);
+  } catch(e){}
+}
+
+function toast(msg){
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* ---------------- date / time helpers ---------------- */
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function parseYmd(s){ var p = String(s).split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function todayDate(){ var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function fmtDate(ds){ var d = parseYmd(ds); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DAY[d.getDay()] + ')'; }
+function ampm(h){ return h < 12 ? '오전' : h === 12 ? '낮' : '오후'; }
+function h12(h){ return h === 0 ? 12 : (h > 12 ? h - 12 : h); }
+function fmtTime(hm){
+  var p = String(hm).split(':').map(Number);
+  return ampm(p[0]) + ' ' + h12(p[0]) + ':' + pad2(p[1]);
+}
+function fmtSlot(slot){ return fmtDate(slot.slice(0, 10)) + ' ' + fmtTime(slot.slice(11, 16)); }
+function slotDate(s){ return s.slice(0, 10); }
+function slotHM(s){ return s.slice(11, 16); }
+function fmtStamp(iso){
+  if (!iso) return '';
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var now = new Date();
+  var sameDay = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  var tm = ampm(d.getHours()) + ' ' + h12(d.getHours()) + ':' + pad2(d.getMinutes());
+  if (sameDay) return '오늘 ' + tm;
+  var datePart = (d.getFullYear() === now.getFullYear() ? '' : d.getFullYear() + '. ') + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  return datePart + ' ' + tm;
+}
+function timesFor(unit){
+  var out = [];
+  for (var m = HOUR_START * 60; m + unit <= HOUR_END * 60; m += unit) out.push(pad2(Math.floor(m / 60)) + ':' + pad2(m % 60));
+  return out;
+}
+
+/* =====================================================================
+   서버 호출 (POST text/plain → 막히면 JSONP GET)
+   - fetch 시도와 JSONP 시도 모두 하드 데드라인(12초)을 건다.
+   - 데드라인은 엔진이 abort를 어떻게 처리하든 상관없이 타이머가 직접 프로미스를 끝낸다.
+     (이전에는 controller.abort()만 걸어 두어서, abort 뒤에도 fetch 프로미스가
+      pending으로 남는 브라우저(예: iPhone Safari)에서는 스피너가 영원히 멈췄다.)
+   ===================================================================== */
+var API_TIMEOUT_MS = 12000;
+var API_TIMEOUT_MSG = '서버 응답이 없어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+function netErr(msg){
+  var e = new Error(msg);
+  e.__net = true;
+  return e;
+}
+function timeoutErr(msg){
+  var e = new Error(msg);
+  e.__timeout = true;
+  return e;
+}
+/* 프로미스가 ms 안에 끝나지 않으면 무조건 reject. onTimeout은 요청 취소용(예: AbortController.abort). */
+function withDeadline(promise, ms, msg, onTimeout){
+  return new Promise(function(resolve, reject){
+    var done = false;
+    var timer = setTimeout(function(){
+      if (done) return;
+      done = true;
+      if (onTimeout) { try { onTimeout(); } catch(e){} }
+      reject(timeoutErr(msg || API_TIMEOUT_MSG));
+    }, ms);
+    Promise.resolve(promise).then(function(v){
+      if (done) return;
+      done = true; clearTimeout(timer); resolve(v);
+    }, function(err){
+      if (done) return;
+      done = true; clearTimeout(timer); reject(err);
+    });
+  });
+}
+function httpCall(url, action, data){
+  return fetchPost(url, action, data, API_TIMEOUT_MS).catch(function(err){
+    if (err && err.__net) throw err;   // 응답은 왔는데 JSON이 아님 → JSONP도 같으니 그대로 알림
+    // 응답 없음·네트워크 오류·12초 초과 → JSONP GET으로 한 번 더 시도 (역시 12초 제한)
+    return jsonpCall(url, action, data, API_TIMEOUT_MS);
+  });
+}
+function fetchPost(url, action, data, timeoutMs){
+  var body = JSON.stringify({ action: action, data: data || {} });
+  var controller = null;
+  try { controller = new AbortController(); } catch(e){}
+  var req = fetch(url, {
+    method: 'POST', redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: body,
+    signal: controller ? controller.signal : undefined
+  }).then(function(res){
+    return res.text();
+  }).then(function(txt){
+    try { return JSON.parse(txt); }
+    catch(e){
+      throw netErr('웹앱 응답을 읽지 못했어요. 주소가 …/exec로 끝나는 웹앱 주소인지, 배포 설정의 액세스 권한이 "모든 사용자"인지 확인해 주세요.');
+    }
+  });
+  return withDeadline(req, timeoutMs || API_TIMEOUT_MS, API_TIMEOUT_MSG, function(){
+    if (controller) { try { controller.abort(); } catch(e){} }
+  });
+}
+function jsonpCall(url, action, data, timeoutMs){
+  var ms = timeoutMs || API_TIMEOUT_MS;
+  return new Promise(function(resolve, reject){
+    var cb = 'mscb_' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    var sep = url.indexOf('?') >= 0 ? '&' : '?';
+    var src = url + sep + 'action=' + encodeURIComponent(action) + '&data=' + encodeURIComponent(JSON.stringify(data || {})) + '&callback=' + cb;
+    var s = document.createElement('script');
+    var done = false;
+    var t = setTimeout(function(){ finish(reject, timeoutErr(API_TIMEOUT_MSG)); }, ms);
+    function finish(fn, arg){
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      try { delete window[cb]; } catch(e){ window[cb] = undefined; }
+      if (s.parentNode) s.parentNode.removeChild(s);
+      fn(arg);
+    }
+    window[cb] = function(r){ finish(resolve, r); };
+    s.onerror = function(){ finish(reject, new Error('서버에 연결하지 못했어요. 주소와 배포 설정(액세스: 모든 사용자)을 확인해 주세요.')); };
+    s.src = src;
+    document.head.appendChild(s);
+  });
+}
+function callApi(action, data){
+  if (S.demo) return demoCall(action, data);
+  return httpCall(S.apiUrl, action, data);
+}
+function normUrl(v){
+  var s = String(v || '').trim();
+  if (!s) return '';
+  if (!/^https?:\/\//i.test(s)) {
+    if (/^script\.google\.com/i.test(s) || /^docs\.google\.com/i.test(s)) s = 'https://' + s;
+    else return '';
+  }
+  if (!/^https?:\/\/[^\s]+$/i.test(s)) return '';
+  return s;
+}
+
+/* =====================================================================
+   미리보기(데모) 저장소 — 이 브라우저 localStorage에만 저장. 실제 서버 아님.
+   ===================================================================== */
+function demoLoad(){
+  try {
+    var raw = localStorage.getItem(LS.demo);
+    var d = raw ? JSON.parse(raw) : null;
+    if (d && Array.isArray(d.rooms) && Array.isArray(d.responses)) return d;
+  } catch(e){}
+  return { rooms: [], responses: [] };
+}
+function demoSave(d){ try { localStorage.setItem(LS.demo, JSON.stringify(d)); } catch(e){} }
+function demoId(prefix){
+  var chars = 'abcdefghjkmnpqrstuvwxyz23456789', s = '';
+  for (var i = 0; i < 7; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+  return prefix + s;
+}
+function demoCall(action, data){
+  data = data || {};
+  var db = demoLoad();
+  var now = new Date().toISOString();
+  function fail(error, code){ return { ok: false, error: error, code: code || 'error' }; }
+  function findRoom(id){ for (var i = 0; i < db.rooms.length; i++) if (db.rooms[i].roomId === id) return db.rooms[i]; return null; }
+  function outRoom(room){
+    var rs = db.responses.filter(function(r){ return r.roomId === room.roomId; });
+    var last = '';
+    rs.forEach(function(r){ if (r.updatedAt > last) last = r.updatedAt; });
+    var o = {}; for (var k in room) if (Object.prototype.hasOwnProperty.call(room, k)) o[k] = room[k];
+    o.responseCount = rs.length; o.lastResponseAt = last;
+    return o;
+  }
+  function copyResp(r){ var o = {}; for (var k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k]; return o; }
+  var room, responses, i;
+
+  switch (action) {
+    case 'ping': {
+      var active = db.rooms.filter(function(r){ return r.status !== 'deleted'; }).length;
+      return { ok: true, version: '미리보기', roomCount: active, responseCount: db.responses.length, spreadsheetName: '미리보기 저장소(저장 안 됨)', serverTime: now };
+    }
+    case 'listRooms': {
+      var list = db.rooms.filter(function(r){ return r.status !== 'deleted'; });
+      list = list.slice().reverse().map(outRoom);
+      list.sort(function(a, b){ if (a.createdAt === b.createdAt) return 0; return a.createdAt < b.createdAt ? 1 : -1; });
+      return { ok: true, rooms: list, serverTime: now };
+    }
+    case 'getRoom': {
+      room = findRoom(data.roomId);
+      if (!room || room.status === 'deleted') return fail('일정을 찾을 수 없어요. 링크가 바른지 확인해 주세요.', 'room_not_found');
+      responses = db.responses.filter(function(r){ return r.roomId === room.roomId; }).map(copyResp);
+      return { ok: true, room: outRoom(room), responses: responses, serverTime: now };
+    }
+    case 'createRoom': {
+      var title = String(data.title || '').trim();
+      if (!title) return fail('일정 제목을 적어 주세요.', 'title_required');
+      var slots = (data.slots || []).slice().sort();
+      if (!(data.dates || []).length) return fail('되는 날짜를 하나 이상 골라 주세요.', 'dates_required');
+      if (!slots.length) return fail('되는 시간을 하나 이상 골라 주세요.', 'slots_required');
+      room = {
+        roomId: demoId('r'), title: title, hostName: String(data.hostName || '봄').trim() || '봄',
+        durationMin: Number(data.durationMin) || 60, note: String(data.note || ''),
+        dates: (data.dates || []).slice().sort(), slots: slots, status: 'open',
+        createdAt: now, updatedAt: now, confirmedSlot: '', confirmedAt: ''
+      };
+      db.rooms.push(room); demoSave(db);
+      return { ok: true, roomId: room.roomId, room: outRoom(room), serverTime: now };
+    }
+    case 'updateRoom': {
+      room = findRoom(data.roomId);
+      if (!room || room.status === 'deleted') return fail('일정을 찾을 수 없어요.', 'room_not_found');
+      var wasConfirmed = room.status === 'confirmed';
+      if (data.title !== undefined) room.title = String(data.title).trim() || room.title;
+      if (data.note !== undefined) room.note = String(data.note);
+      if (data.durationMin !== undefined) room.durationMin = Number(data.durationMin) || room.durationMin;
+      if (data.dates !== undefined || data.slots !== undefined) {
+        if (wasConfirmed) return fail('이미 확정된 일정은 날짜와 시간을 바꿀 수 없어요. 먼저 "확정 취소"를 눌러 주세요.', 'room_confirmed');
+        if (data.dates !== undefined) room.dates = data.dates.slice().sort();
+        if (data.slots !== undefined) room.slots = data.slots.slice().sort();
+        else room.slots = room.slots.filter(function(s){ return room.dates.indexOf(s.slice(0, 10)) >= 0; });
+        if (!room.slots.length) return fail('되는 시간을 하나 이상 골라 주세요.', 'slots_required');
+      }
+      if (data.status !== undefined) {
+        if (data.status === 'open') { room.status = 'open'; if (wasConfirmed) { room.confirmedSlot = ''; room.confirmedAt = ''; } }
+        else if (data.status === 'closed') { if (wasConfirmed) return fail('확정된 일정은 바로 닫을 수 없어요. 먼저 확정을 취소해 주세요.', 'room_confirmed'); room.status = 'closed'; }
+        else return fail('바꿀 수 없는 상태예요.', 'bad_status');
+      }
+      room.updatedAt = now; demoSave(db);
+      responses = db.responses.filter(function(r){ return r.roomId === room.roomId; }).map(copyResp);
+      return { ok: true, room: outRoom(room), responses: responses, serverTime: now };
+    }
+    case 'submitResponse': {
+      room = findRoom(data.roomId);
+      if (!room || room.status === 'deleted') return fail('일정을 찾을 수 없어요. 링크가 바른지 확인해 주세요.', 'room_not_found');
+      if (room.status === 'confirmed') return fail('이미 시간이 정해진 일정이에요. 확정된 시간을 확인해 주세요.', 'room_confirmed');
+      if (room.status === 'closed') return fail('지금은 응답을 받지 않는 일정이에요.', 'room_closed');
+      var name = String(data.clientName || '').trim();
+      if (!name) return fail('이름을 적어 주세요.', 'name_required');
+      var picked = (data.selectedSlots || []).filter(function(s){ return room.slots.indexOf(s) >= 0; }).slice().sort();
+      if (!picked.length) return fail('되는 시간을 하나 이상 골라 주세요.', 'slots_required');
+      var key = name.replace(/\s+/g, '').toLowerCase();
+      var target = null;
+      for (i = 0; i < db.responses.length; i++) {
+        var rr = db.responses[i];
+        if (rr.roomId === room.roomId && rr.clientName.replace(/\s+/g, '').toLowerCase() === key) { target = rr; break; }
+      }
+      var updated = false;
+      if (target) {
+        target.clientName = name; target.clientContact = String(data.clientContact || '');
+        target.memo = String(data.memo || ''); target.selectedSlots = picked; target.updatedAt = now; updated = true;
+      } else {
+        target = { responseId: demoId('p'), roomId: room.roomId, clientName: name, clientContact: String(data.clientContact || ''), selectedSlots: picked, memo: String(data.memo || ''), createdAt: now, updatedAt: now };
+        db.responses.push(target);
+      }
+      demoSave(db);
+      return { ok: true, responseId: target.responseId, createdAt: target.createdAt, updatedAt: now, updated: updated, response: copyResp(target), serverTime: now };
+    }
+    case 'confirmSlot': {
+      room = findRoom(data.roomId);
+      if (!room || room.status === 'deleted') return fail('일정을 찾을 수 없어요.', 'room_not_found');
+      if (room.slots.indexOf(data.confirmedSlot) < 0) return fail('주최자가 가능하다고 고른 시간 중에서만 확정할 수 있어요.', 'slot_not_available');
+      room.status = 'confirmed'; room.confirmedSlot = data.confirmedSlot; room.confirmedAt = now; room.updatedAt = now; demoSave(db);
+      responses = db.responses.filter(function(r){ return r.roomId === room.roomId; }).map(copyResp);
+      return { ok: true, room: outRoom(room), responses: responses, confirmedSlot: room.confirmedSlot, confirmedAt: now, serverTime: now };
+    }
+    case 'deleteRoom': {
+      room = findRoom(data.roomId);
+      if (!room) return fail('일정을 찾을 수 없어요.', 'room_not_found');
+      room.status = 'deleted'; room.updatedAt = now; demoSave(db);
+      return { ok: true, roomId: room.roomId, deleted: true, serverTime: now };
+    }
+    default:
+      return fail('알 수 없는 요청이에요: ' + action, 'unknown_action');
+  }
+}
+
+/* =====================================================================
+   공용 조각
+   ===================================================================== */
+function topbar(){
+  var cls = 'conn-badge' + (S.demo ? ' demo' : (S.connected ? ' on' : ''));
+  var label = S.demo ? '미리보기' : (S.connected ? '서버 연결됨' : '서버 미연결');
+  return '<header class="topbar"><div class="topbar-in">' +
+    '<div class="brand"><span class="brand-mark">' + icon('calendar-check', 18) + '</span><span class="brand-name">AI 강의 일정 예약</span></div>' +
+    '<button type="button" class="' + cls + '" data-act="go-settings" aria-label="연결 설정"><span class="pill"><span class="dot"></span>' + label + '</span></button>' +
+    '</div></header>';
+}
+function pageHead(title, backAct){
+  return '<div class="page-head"><button type="button" class="icon-btn" data-act="' + backAct + '" aria-label="뒤로 가기">' + icon('chevron-left', 22) + '</button><h1 class="page-title">' + esc(title) + '</h1></div>';
+}
+function statusBadge(st, hasResp){
+  if (st === 'confirmed') return '<span class="badge confirmed">' + icon('check-circle-2', 14) + '확정됨</span>';
+  if (st === 'closed') return '<span class="badge closed">닫힘</span>';
+  if (hasResp) return '<span class="badge responded">' + icon('check-circle-2', 13) + '응답 완료</span>';
+  return '<span class="badge open">응답 받는 중</span>';
+}
+
+/* =====================================================================
+   주최자 화면 — 홈 / 설정
+   ===================================================================== */
+function setupCard(){
+  return '<section class="card setup">' +
+    '<h1>처음 한 번만 연결하면 돼요</h1>' +
+    '<p class="sub">구글 시트 하나를 서버로 써요. 클라이언트가 고른 시간이 여기 그대로 저장돼요.</p>' +
+    '<ol class="steps">' +
+      '<li><span class="step-n">1</span><div><b>구글 시트 열기</b><p>구글 드라이브에 만들어 둔 <a href="' + SHEET_URL + '" target="_blank" rel="noopener">「클라이언트 약속 시간 조율」</a> 시트를 열어요.</p></div></li>' +
+      '<li><span class="step-n">2</span><div><b>Code.gs 붙여넣고 웹앱으로 배포</b><p>시트 메뉴에서 <span class="code">확장 프로그램 → Apps Script</span>를 누르고, 처음 있던 코드를 지운 뒤 피클이 보내 드린 Code.gs 내용을 그대로 붙여넣고 저장해요. 그다음 <span class="code">배포 → 새 배포 → 웹앱</span>에서 실행 계정은 ‘나’, 액세스 권한은 <b>모든 사용자</b>로 골라 배포해요.</p></div></li>' +
+      '<li><span class="step-n">3</span><div><b>웹앱 주소를 붙여넣기</b><p><span class="code">…/exec</span>로 끝나는 주소를 복사해 아래에 붙여넣고 <b>연결 확인</b>을 눌러요.</p></div></li>' +
+    '</ol>' +
+    '<label class="lbl first" for="apiInput">웹앱 주소</label>' +
+    '<input id="apiInput" class="input" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(S.apiInput || '') + '">' +
+    '<div class="err" id="apiErr">' + esc(S.connError || '') + '</div>' +
+    '<div class="btn-row"><button type="button" class="btn primary block lg" id="btnConnect" data-act="connect">연결 확인</button></div>' +
+    '<div class="btn-row"><button type="button" class="btn ghost block" data-act="demo-start">연결 전에 미리보기로 둘러보기</button></div>' +
+  '</section>';
+}
+
+function roomCard(room){
+  var st = room.status;
+  var hasResp = (st === 'open' && room.responseCount > 0);
+  var firstDate = (room.dates && room.dates.length) ? fmtDate(room.dates[0]) + (room.dates.length > 1 ? ' 외 ' + (room.dates.length - 1) + '일' : '') : '';
+  var main;
+  if (st === 'confirmed' && room.confirmedSlot) main = '<div class="rc-main win">확정 · ' + fmtSlot(room.confirmedSlot) + '</div>';
+  else if (room.responseCount > 0) main = '<div class="rc-main">응답 ' + room.responseCount + '명</div>';
+  else main = '<div class="rc-main muted">아직 응답 없음</div>';
+  var sub = (room.lastResponseAt ? (room.durationMin + '분 · 마지막 응답 ' + fmtStamp(room.lastResponseAt)) : (room.durationMin + '분 · ' + fmtStamp(room.createdAt) + ' 만듦')) + ' · ' + room.roomId;
+  return '<button type="button" class="room-card' + (hasResp ? ' responded' : '') + '" data-act="open-room" data-room="' + esc(room.roomId) + '">' +
+    '<div class="rc-top">' + statusBadge(st, hasResp) + '<span class="rc-date">' + esc(firstDate) + '</span></div>' +
+    '<div class="rc-title">' + esc(room.title) + '</div>' +
+    main +
+    '<div class="rc-sub">' + esc(sub) + '</div>' +
+  '</button>';
+}
+
+function viewHome(){
+  var top = topbar();
+  if (!S.apiUrl && !S.demo) return top + '<main class="wrap">' + setupCard() + '</main>';
+
+  var rooms = S.rooms || [];
+  var listHtml;
+  if (S.roomsError) {
+    listHtml = '<div class="error-box"><span>' + esc(S.roomsError) + '</span><button type="button" class="btn light sm" data-act="refresh-rooms">' + icon('refresh-cw', 16) + '다시 불러오기</button></div>';
+  } else if (S.roomsLoading && !rooms.length) {
+    listHtml = '<div class="hintbox">예약 일정을 불러오는 중…</div>';
+  } else if (!rooms.length) {
+    listHtml = '<div class="empty-card"><span class="empty-ico">' + icon('calendar-days', 36) + '</span><p>아직 등록한 일정이 없어요.<br>새 일정을 눌러 첫 일정을 열어 보세요.</p></div>';
+  } else {
+    listHtml = '<div class="room-grid">' + rooms.map(roomCard).join('') + '</div>';
+  }
+  var foot = S.demo ? '미리보기 저장소를 쓰고 있어요. 실제 구글 시트에는 저장되지 않아요.' : '데이터는 구글 시트 「클라이언트 약속 시간 조율」에 저장돼요.';
+  return top + '<main class="wrap wide">' +
+    '<div class="home-head">' +
+      '<div><h1 class="home-title">예약 일정 목록</h1><p class="home-sub">되는 시간을 보내고, 겹치는 시간을 골라 확정하세요.</p></div>' +
+      '<div class="home-actions"><button type="button" class="btn ghost" data-act="refresh-rooms">' + icon('refresh-cw', 16) + '새로고침</button><button type="button" class="btn primary" data-act="new-room">' + icon('plus', 18) + '새 일정</button></div>' +
+    '</div>' +
+    listHtml +
+    '<p class="foot-note">' + foot + '</p>' +
+  '</main>';
+}
+
+function viewSettings(){
+  var c = S.connInfo;
+  var state = S.demo ? '미리보기 모드' : (S.connected ? '서버 연결됨' : (S.apiUrl ? '서버에 연결하지 못했어요' : '아직 연결하지 않았어요'));
+  var info = '';
+  if (S.connected && c) {
+    info = '<p class="hint">' + esc(c.spreadsheetName || '') + ' · 예약 일정 ' + esc(c.roomCount) + '개 · 응답 ' + esc(c.responseCount) + '건 · v' + esc(c.version || '') + '</p>';
+  }
+  return pageHead('연결 설정', 'back-home') + '<main class="wrap">' +
+    '<section class="card">' +
+      '<div class="conn-state"><span class="badge ' + (S.connected ? 'confirmed' : 'closed') + '">' + esc(state) + '</span></div>' +
+      info +
+      '<label class="lbl" for="apiInput">웹앱 주소 (…/exec)</label>' +
+      '<input id="apiInput" class="input" type="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(S.apiInput || '') + '">' +
+      '<div class="err" id="apiErr">' + esc(S.connError || '') + '</div>' +
+      '<div class="btn-row"><button type="button" class="btn primary" id="btnConnect" data-act="connect">연결 확인 및 저장</button></div>' +
+      '<p class="hint" style="margin-top:10px">저장되는 곳: 구글 시트 <a href="' + SHEET_URL + '" target="_blank" rel="noopener">「클라이언트 약속 시간 조율」</a></p>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="sec-head"><h2>이 브라우저에 기억하는 것</h2></div>' +
+      '<p class="hint">기본 주소로 자동 연결돼요. 다른 웹앱 주소로 바꾸면 이 기기의 이 브라우저에만 저장돼요. 클라이언트는 링크에 주소가 들어 있어서 아무것도 넣을 필요가 없어요.</p>' +
+      '<div class="btn-row">' + (S.apiUrl ? '<button type="button" class="btn danger-ghost" data-act="disconnect">연결 해제</button>' : '') + '</div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<div class="sec-head"><h2>미리보기</h2></div>' +
+      '<p class="hint">서버에 연결하지 않고 화면만 둘러볼 수 있어요. 미리보기에서 저장한 내용은 이 브라우저에만 남고 실제 서버에는 저장되지 않아요.</p>' +
+      '<div class="btn-row">' + (S.demo
+        ? '<button type="button" class="btn light" data-act="demo-stop">미리보기 그만두기</button>'
+        : '<button type="button" class="btn light" data-act="demo-start">미리보기로 둘러보기</button>') + '</div>' +
+    '</section>' +
+  '</main>';
+}
+
+/* =====================================================================
+   주최자 화면 — 새 일정 등록
+   ===================================================================== */
+function isCoarse(){
+  try { return !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch(e){ return false; }
+}
+function weekStartOf(d){ return addDays(d, -((d.getDay() + 6) % 7)); }
+function hostRange(){
+  var t = todayDate(), last = addDays(t, 20);
+  return { first: ymd(t), last: ymd(last), firstWeek: ymd(weekStartOf(t)), lastWeek: ymd(weekStartOf(last)) };
+}
+function clampHostWeek(ws){
+  var r = hostRange();
+  var w = ws ? ymd(weekStartOf(parseYmd(ws))) : r.firstWeek;
+  if (w < r.firstWeek) w = r.firstWeek;
+  if (w > r.lastWeek) w = r.lastWeek;
+  return w;
+}
+function fmtRange(a, b){
+  return (a.getMonth() + 1) + '월 ' + a.getDate() + '일 – ' + (b.getMonth() + 1) + '월 ' + b.getDate() + '일';
+}
+function yearLabel(a, b){
+  return a.getFullYear() === b.getFullYear() ? a.getFullYear() + '년' : a.getFullYear() + '–' + b.getFullYear() + '년';
+}
+function weekStartsFor(dates){
+  var ds = (dates || []).slice().sort();
+  if (!ds.length) return [];
+  var first = weekStartOf(parseYmd(ds[0])), last = weekStartOf(parseYmd(ds[ds.length - 1]));
+  var out = [], cur = new Date(first.getTime());
+  while (cur <= last) { out.push(ymd(cur)); cur = addDays(cur, 7); }
+  return out;
+}
+/* 표의 칸 위치를 행·열로 못 박는다(자동 배치에 기대지 않아 칸이 밀리지 않는다). */
+function tbPos(col, row){ return ' style="grid-column:' + col + ';grid-row:' + row + '"'; }
+function dayHeader(o, act, col, row){
+  var dow = DAY[o.d.getDay()];
+  var cls = 'tb-day' + (o.we ? ' we' : '') + (o.today ? ' today' : '') + (o.has ? '' : ' off');
+  var pos = col ? tbPos(col, row || 1) : '';
+  var inner = '<span class="tb-dow">' + (o.today ? '오늘' : dow) + '</span><span class="tb-dnum">' + o.d.getDate() + '</span>';
+  if (act && o.has) return '<button type="button" class="' + cls + '" data-act="col-toggle" data-date="' + o.ds + '" aria-label="' + fmtDate(o.ds) + (o.today ? ' 오늘' : '') + ' 이 날 전체 선택과 해제" title="눌러서 이 날 전체 고르기"' + pos + '>' + inner + '</button>';
+  return '<div class="' + cls + '"' + (o.has ? '' : ' aria-hidden="true"') + pos + '>' + inner + '</div>';
+}
+
+function renderSlotArea(){
+  var el = $('#slotArea');
+  if (!el) return;
+  draft.weekStart = clampHostWeek(draft.weekStart);
+  var ws = parseYmd(draft.weekStart), r = hostRange(), today = r.first;
+  var days = [];
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(ws, i), ds = ymd(d);
+    days.push({ d: d, ds: ds, we: d.getDay() === 0 || d.getDay() === 6, today: ds === today, has: ds >= r.first && ds <= r.last });
+  }
+  var times = timesFor(draft.unit);
+  var html = '<div class="tb' + (draft.unit === 30 ? ' u30' : '') + (draft.paintMode ? ' paint-mode' : '') + '" role="group" aria-label="주간 시간표">';
+  html += '<div class="tb-corner" aria-hidden="true"' + tbPos(1, 1) + '></div>';
+  days.forEach(function(o, i){ html += dayHeader(o, true, i + 2, 1); });
+  times.forEach(function(t, r){
+    var row = r + 2;
+    html += '<div class="tb-time' + (t.slice(3) === '00' ? ' hour' : '') + '"' + tbPos(1, row) + '>' + t + '</div>';
+    days.forEach(function(o, j){
+      var pos = tbPos(j + 2, row);
+      if (!o.has) { html += '<span class="tb-cell off" aria-hidden="true"' + pos + '></span>'; return; }
+      var key = o.ds + ' ' + t, on = draft.slots.has(key);
+      html += '<button type="button" class="slot tb-cell' + (on ? ' on' : '') + (o.we ? ' we' : '') + '" data-slot="' + key + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + fmtSlot(key) + ' 가능" title="' + fmtSlot(key) + '"' + pos + '></button>';
+    });
+  });
+  html += '</div>';
+  el.innerHTML = html;
+  updateWeekBar();
+  updateNewSummary();
+}
+
+function updateWeekBar(){
+  var lbl = $('#wkLabel');
+  if (lbl) {
+    var a = parseYmd(draft.weekStart), b = addDays(a, 6);
+    lbl.innerHTML = fmtRange(a, b) + '<small>' + yearLabel(a, b) + '</small>';
+  }
+  var r = hostRange();
+  var prev = $('#wkPrev'), next = $('#wkNext');
+  if (prev) prev.disabled = draft.weekStart <= r.firstWeek;
+  if (next) next.disabled = draft.weekStart >= r.lastWeek;
+}
+
+function updateNewSummary(){
+  var save = $('#btnSave'), sum = $('#newSummary');
+  if (!save) return;
+  syncDates();
+  var n = draft.slots.size, d = draft.dates.size;
+  if (sum) sum.textContent = d ? ('날짜 ' + d + '일 · 가능한 시간 ' + n + '칸') : '날짜와 시간을 골라 주세요';
+  var ok = !!draft.title.trim() && d > 0 && n > 0;
+  save.disabled = !ok || S.saving;
+  save.textContent = S.saving ? '저장 중…' : '일정 등록하기';
+}
+
+function viewNew(){
+  var durChips = [30, 60, 90, 120].map(function(m){
+    return '<button type="button" class="chip' + (draft.durationMin === m ? ' on' : '') + '" data-act="duration" data-min="' + m + '">' + m + '분</button>';
+  }).join('');
+  var seg = '<div class="seg" id="segUnit" role="group" aria-label="시간 간격">' +
+    '<button type="button" class="' + (draft.unit === 60 ? 'on' : '') + '" data-act="unit" data-unit="60" aria-pressed="' + (draft.unit === 60 ? 'true' : 'false') + '">1시간</button>' +
+    '<button type="button" class="' + (draft.unit === 30 ? 'on' : '') + '" data-act="unit" data-unit="30" aria-pressed="' + (draft.unit === 30 ? 'true' : 'false') + '">30분</button>' +
+  '</div>';
+  return pageHead('AI 강의 일정 예약', 'back-home') + '<main class="wrap wide fill">' +
+    '<div class="split">' +
+      '<div class="col">' +
+        '<section class="card">' +
+          '<label class="lbl first" for="fTitle">어떤 강의·일정인가요?</label>' +
+          '<input id="fTitle" class="input" maxlength="80" autocomplete="off" placeholder="예: OO기업 AI 실습 강의" value="' + esc(draft.title) + '">' +
+          '<span class="lbl">걸리는 시간</span><div class="chips" id="durChips">' + durChips + '</div>' +
+          '<label class="lbl" for="fNote">안내 메모 <span class="opt">(선택)</span></label>' +
+          '<textarea id="fNote" class="input" rows="2" maxlength="500" placeholder="예: 줌 또는 방문 강의로 진행해요">' + esc(draft.note) + '</textarea>' +
+        '</section>' +
+      '</div>' +
+      '<div class="col">' +
+        '<section class="card">' +
+          '<div class="sec-head"><h2>되는 시간</h2>' + seg + '</div>' +
+          '<p class="hint">주간 시간표에서 되는 시간 칸을 눌러 고르세요. 컴퓨터에서는 마우스로 끌어서 한 번에 칠할 수 있어요. (오전 9시 ~ 오후 7시 타임 · 30분 간격은 오후 7시 30분까지)</p>' +
+          '<div class="wk-nav">' +
+            '<button type="button" class="wk-btn" id="wkPrev" data-act="week-prev" aria-label="이전 주">' + icon('chevron-left', 20) + '</button>' +
+            '<div class="wk-label" id="wkLabel"></div>' +
+            '<button type="button" class="wk-btn" id="wkNext" data-act="week-next" aria-label="다음 주">' + icon('chevron-right', 20) + '</button>' +
+          '</div>' +
+          '<div id="slotArea" class="tb-area"></div>' +
+          '<div class="tb-legend"><span><i class="sw off"></i>안 고른 칸</span><span><i class="sw hoston"></i>되는 시간</span></div>' +
+          '<div class="quick-row">' +
+            '<button type="button" class="mini" data-act="quick-date" data-kind="this-week">이번 주 평일 전체</button>' +
+            '<button type="button" class="mini" data-act="quick-date" data-kind="next-week">다음 주 전체</button>' +
+            '<button type="button" class="mini" data-act="quick-date" data-kind="clear">선택 지우기</button>' +
+            (isCoarse() ? '<button type="button" class="mini" data-act="paint-mode" aria-pressed="' + (draft.paintMode ? 'true' : 'false') + '">끌어서 칠하기</button>' : '') +
+          '</div>' +
+          '<p class="hint" style="margin-top:8px">날짜(월~일)를 누르면 그날 전체를 한 번에 켜고 끌 수 있어요.</p>' +
+        '</section>' +
+      '</div>' +
+    '</div>' +
+    '<div class="sticky-bar"><div class="sticky-in"><span class="sum" id="newSummary"></span><button type="button" class="btn primary lg" id="btnSave" data-act="save-room" disabled>일정 등록하기</button></div></div>' +
+  '</main>';
+}
+
+/* =====================================================================
+   주최자 화면 — 방 상세 / 결과
+   ===================================================================== */
+function overlapList(room, responses){
+  var allowed = {};
+  (room.slots || []).forEach(function(s){ allowed[s] = true; });
+  var map = new Map();
+  (responses || []).forEach(function(r){
+    (r.selectedSlots || []).forEach(function(s){
+      if (!allowed[s]) return;
+      if (!map.has(s)) map.set(s, []);
+      var arr = map.get(s);
+      if (arr.indexOf(r.clientName) < 0) arr.push(r.clientName);
+    });
+  });
+  var list = [];
+  map.forEach(function(names, slot){ list.push({ slot: slot, names: names, count: names.length }); });
+  list.sort(function(a, b){
+    if (b.count !== a.count) return b.count - a.count;
+    return a.slot < b.slot ? -1 : 1;
+  });
+  return list;
+}
+
+function ttAllowed(room){
+  var m = {};
+  (room.slots || []).forEach(function(s){ m[s] = true; });
+  return m;
+}
+function weeklyTimetable(room, ovMap, maxCount){
+  var dateSet = {};
+  (room.dates || []).forEach(function(d){ dateSet[d] = true; });
+  var slotSet = ttAllowed(room);
+  var hmsSet = {};
+  (room.slots || []).forEach(function(s){ hmsSet[slotHM(s)] = true; });
+  var hms = Object.keys(hmsSet).sort();
+  var weeks = weekStartsFor(room.dates || []);
+  if (!weeks.length || !hms.length) return '<div class="hintbox">표시할 시간이 없어요.</div>';
+  var today = ymd(todayDate());
+  var isHalf = hms.some(function(t){ return t.slice(3) === '30'; });
+  return weeks.map(function(wss){
+    var ws = parseYmd(wss);
+    var html = '<div class="tt-week"><div class="tt-week-label">' + fmtRange(ws, addDays(ws, 6)) + '</div>';
+    html += '<div class="tb' + (isHalf ? ' u30' : '') + '" role="group" aria-label="' + fmtRange(ws, addDays(ws, 6)) + ' 시간표">';
+    html += '<div class="tb-corner" aria-hidden="true"' + tbPos(1, 1) + '></div>';
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(ws, i), ds = ymd(d);
+      html += dayHeader({ d: d, ds: ds, we: d.getDay() === 0 || d.getDay() === 6, today: ds === today, has: !!dateSet[ds] }, false, i + 2, 1);
+    }
+    hms.forEach(function(t, r){
+      var row = r + 2;
+      html += '<div class="tb-time' + (t.slice(3) === '00' ? ' hour' : '') + '"' + tbPos(1, row) + '>' + t + '</div>';
+      for (var j = 0; j < 7; j++) {
+        var dj = addDays(ws, j), key = ymd(dj) + ' ' + t;
+        var pos = tbPos(j + 2, row);
+        if (!slotSet[key]) { html += '<span class="tb-cell off" data-slot="' + key + '" data-state="off"' + pos + '></span>'; continue; }
+        var names = ovMap.get(key) || [];
+        var n = names.length;
+        var lv = n === 0 ? 'l0' : (n === maxCount ? 'lmax' : (n === 1 ? 'l1' : 'l2'));
+        var picked = room.confirmedSlot === key;
+        var tip = fmtSlot(key) + (n ? ' · ' + names.join(', ') + ' 가능' : ' · 가능 표시 없음') + (picked ? ' · 확정' : '');
+        html += '<span class="tb-cell ' + lv + (picked ? ' picked' : '') + '" data-slot="' + key + '" data-count="' + n + '" data-state="' + (picked ? 'picked' : (n ? 'resp' : 'open')) + '"' + pos + ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + (n ? n : '') + '</span>';
+      }
+    });
+    html += '</div></div>';
+    return html;
+  }).join('');
+}
+function ttLegend(maxCount){
+  var parts = [
+    '<span><i class="sw open0"></i>열림 (0명)</span>',
+    '<span><i class="sw resp"></i>응답 있음' + (maxCount >= 1 ? ' (최다 ' + maxCount + '명)' : '') + '</span>',
+    '<span><i class="sw picked"></i>확정</span>',
+    '<span><i class="sw off"></i>안 열음</span>'
+  ];
+  return '<div class="tb-legend">' + parts.join('') + '</div>';
+}
+
+/* 최신 정보(응답)는 뒤에서 조용히 확인한다. 확인 중에는 작은 스피너 배지만, 실패하면 내용은 그대로 두고 다시 시도 줄만 띄운다. */
+function refreshRowHtml(){
+  var state;
+  if (S.detailRefreshing) {
+    state = '<span class="refresh-time"><span class="spin-mini" aria-hidden="true"></span>최신 정보 확인 중…</span>';
+  } else {
+    state = '<span class="refresh-time">마지막 확인 ' + (S.lastRefresh ? fmtStamp(S.lastRefresh) : '-') + '</span>';
+  }
+  var btn = '<button type="button" class="btn ghost sm" data-act="refresh-room"' + (S.detailRefreshing ? ' disabled' : '') + '>' + icon('refresh-cw', 16) + (S.detailRefreshing ? '확인 중…' : '새로고침') + '</button>';
+  var err = '';
+  if (!S.detailRefreshing && S.detailError && S.room) {
+    err = '<div class="refresh-err"><span>최신 정보를 확인하지 못했어요. ' + esc(S.detailError) + '</span><button type="button" class="btn light sm" data-act="refresh-room">다시 시도</button></div>';
+  }
+  return '<div class="refresh-row">' + state + btn + '</div>' + err;
+}
+function paintDetailRefresh(){
+  var el = document.getElementById('detailRefresh');
+  if (el) el.innerHTML = refreshRowHtml();
+}
+
+function viewDetail(){
+  var head = pageHead('일정 자세히 보기', 'back-home');
+  if (S.detailLoading && !S.room) {
+    return head + '<main class="wrap wide"><div class="hintbox"><div class="spinner"></div>예약 일정을 불러오는 중…</div></main>';
+  }  if (!S.room) {
+    return head + '<main class="wrap wide"><div class="card error-card"><div class="error-ico">!</div><h1>예약 일정을 불러오지 못했어요</h1><p class="hint">' + esc(S.detailError || '잠시 뒤 다시 시도해 주세요.') + '</p><button type="button" class="btn primary" data-act="refresh-room">다시 시도</button></div></main>';
+  }
+  var room = S.room;
+  var responses = S.responses || [];
+  var ov = overlapList(room, responses);
+  var status = room.status;
+  var shareUrl = buildShareLink(room);
+
+  /* 머리 카드 */
+  var headCard = '<section class="card room-head">' +
+    '<div class="rh-top">' + statusBadge(status, (room.responseCount > 0) || (S.responses && S.responses.length > 0)) + '<span class="rh-id">' + esc(room.roomId) + '</span></div>' +
+    '<h1 class="rh-title">' + esc(room.title) + '</h1>' +
+    '<div class="rh-meta">' + room.durationMin + '분 · ' + fmtStamp(room.createdAt) + ' 만듦</div>' +
+    (room.note ? '<p class="rh-note">' + esc(room.note) + '</p>' : '') +
+  '</section>';
+
+  /* 상태 카드: 확정 배너 / 공유 링크 / 닫힘 안내 */
+  var stateCard = '';
+  if (status === 'confirmed' && room.confirmedSlot) {
+    stateCard = '<section class="confirm-card">' +
+      '<div class="cc-label">' + icon('check-circle-2', 15) + '확정된 시간</div>' +
+      '<div class="cc-when">' + fmtSlot(room.confirmedSlot) + '</div>' +
+      '<div class="cc-sub">' + room.durationMin + '분 · ' + fmtStamp(room.confirmedAt) + ' 확정</div>' +
+      '<div class="cc-actions">' +
+        '<button type="button" class="btn on-accent" data-act="copy-kakao">' + icon('copy', 16) + '확정 안내 문구 복사</button>' +
+        '<button type="button" class="btn on-accent-ghost" data-act="unconfirm">확정 취소</button>' +
+      '</div>' +
+    '</section>';
+  } else if (status === 'open') {
+    stateCard = '<section class="card share-card">' +
+      '<div class="sec-head"><h2>' + icon('link-2', 18) + '클라이언트에게 보낼 링크</h2></div>' +
+      '<p class="hint">카톡으로 보내면 상대는 로그인 없이 되는 시간을 골라 저장해요. 고른 시간은 이 화면에 바로 모여요.</p>' +
+      '<div class="link-box" id="shareLink">' + esc(shareUrl) + '</div>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn primary" data-act="copy-share">' + icon('copy', 16) + '링크 복사</button>' +
+        '<a class="btn light" href="' + esc(shareUrl) + '" target="_blank" rel="noopener">' + icon('external-link', 16) + '화면 미리 보기</a>' +
+      '</div>' +
+      (S.demo ? '<p class="hint demo-note">미리보기용 링크예요. 상대가 저장해도 실제 서버에는 남지 않아요.</p>' : '') +
+    '</section>';
+  } else if (status === 'closed') {
+    stateCard = '<section class="card closed-card">' +
+      '<div class="sec-head"><h2>응답을 잠시 멈췄어요</h2></div>' +
+      '<p class="hint">지금은 클라이언트가 링크를 열어도 저장할 수 없어요. 다시 받고 싶으면 아래에서 다시 열어 주세요.</p>' +
+      '<div class="btn-row"><button type="button" class="btn light" data-act="reopen-room">다시 응답 받기</button></div>' +
+    '</section>';
+  }
+
+  /* 겹치는 시간 */
+  var ovRows;
+  if (!ov.length) {
+    if (S.detailRefreshing && room.responseCount > 0) ovRows = '<div class="hintbox">응답 ' + room.responseCount + '명이 도착했어요. 내용을 불러오는 중…</div>';
+    else ovRows = '<div class="hintbox">아직 클라이언트 응답이 없어요. 링크를 보내면 고른 시간이 여기에 모여요.</div>';
+  } else {
+    ovRows = ov.map(function(o, idx){
+      var isTop = idx === 0, isPicked = room.confirmedSlot === o.slot;
+      var btn;
+      if (isPicked) btn = '<span class="picked-tag">확정됨</span>';
+      else btn = '<button type="button" class="btn ' + (isTop && status !== 'confirmed' ? 'primary' : 'light') + ' sm" data-act="confirm-slot" data-slot="' + o.slot + '">' + (status === 'confirmed' ? '이 시간으로 바꾸기' : '이 시간으로 확정') + '</button>';
+      return '<div class="ov-row' + (isTop ? ' top' : '') + (isPicked ? ' picked' : '') + '">' +
+        '<div class="ov-main"><div class="ov-when">' + fmtSlot(o.slot) + '</div>' +
+        '<div class="ov-names">' + o.names.map(function(n){ return '<span class="who">' + esc(n) + '</span>'; }).join('') + '</div></div>' +
+        '<div class="ov-side"><span class="ov-count">' + o.count + '명 가능</span>' + btn + '</div>' +
+      '</div>';
+    }).join('');
+  }
+  var overlapCard = '<section class="card">' +
+    '<div class="sec-head"><h2>' + icon('sparkles', 18) + '겹치는 시간</h2>' + (ov.length ? '<span class="hint">많이 겹치는 순서</span>' : '') + '</div>' +
+    ovRows +
+  '</section>';
+
+  /* 응답한 사람 */
+  var respBody;
+  if (!responses.length) {
+    respBody = '<div class="hintbox">아직 응답한 사람이 없어요.</div>';
+  } else {
+    respBody = responses.map(function(r){
+      return '<div class="resp">' +
+        '<div class="resp-top"><span class="resp-name">' + esc(r.clientName) + '</span><span class="resp-time">' + fmtStamp(r.updatedAt || r.createdAt) + '</span></div>' +
+        (r.clientContact ? '<div class="resp-contact">' + esc(r.clientContact) + '</div>' : '') +
+        (r.memo ? '<div class="resp-memo">' + esc(r.memo) + '</div>' : '') +
+        '<div class="resp-slots">' + (r.selectedSlots || []).slice().sort().map(function(s){ return '<span class="slot-chip">' + fmtSlot(s) + '</span>'; }).join('') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+  var respCard = '<section class="card">' +
+    '<div class="sec-head"><h2>' + icon('users', 18) + '응답한 사람</h2><span class="hint">' + responses.length + '명</span></div>' +
+    respBody +
+  '</section>';
+
+  /* 일정 관리 */
+  var manageCard = '<section class="card manage-card">' +
+    '<div class="sec-head"><h2>일정 관리</h2></div>' +
+    '<div class="btn-row">' +
+      (status === 'open' ? '<button type="button" class="btn light" data-act="close-room">응답 그만 받기</button>' : '') +
+      (status === 'closed' ? '<button type="button" class="btn light" data-act="reopen-room">다시 응답 받기</button>' : '') +
+      '<button type="button" class="btn danger-ghost" data-act="ask-delete">' + icon('trash-2', 16) + '일정 삭제</button>' +
+    '</div>' +
+    (S.confirmDelete ? '<div class="danger-box"><p>이 일정을 삭제할까요? 목록에서 사라지고 링크로도 열 수 없게 돼요.</p>' +
+      '<div class="btn-row"><button type="button" class="btn danger" data-act="delete-room">' + icon('trash-2', 16) + '삭제하기</button><button type="button" class="btn light" data-act="cancel-delete">취소</button></div></div>' : '') +
+  '</section>';
+
+  /* 주간 시간표 (겹치는 사람 수만큼 진하게) */
+  var ovMap = new Map();
+  ov.forEach(function(o){ ovMap.set(o.slot, o.names); });
+  var ttMax = 0;
+  Object.keys(ttAllowed(room)).forEach(function(s){ var c = (ovMap.get(s) || []).length; if (c > ttMax) ttMax = c; });
+  var ttCard = '<section class="card tt-card">' +
+    '<div class="sec-head"><h2>' + icon('calendar-days', 18) + '주간 시간표</h2><span class="hint">응답한 사람 수만큼 진해져요</span></div>' +
+    weeklyTimetable(room, ovMap, ttMax) +
+    ttLegend(ttMax) +
+  '</section>';
+
+  var refreshRow = '<div id="detailRefresh">' + refreshRowHtml() + '</div>';
+
+  return head + '<main class="wrap wide">' +
+    '<div class="split">' +
+      '<div class="col">' + headCard + stateCard + overlapCard + '</div>' +
+      '<div class="col">' + respCard + manageCard + refreshRow + '</div>' +
+    '</div>' +
+    ttCard +
+  '</main>';
+}
+
+/* =====================================================================
+   클라이언트 화면
+   ===================================================================== */
+function slotsByDate(room){
+  var map = new Map();
+  (room.dates || []).slice().sort().forEach(function(d){ map.set(d, []); });
+  (room.slots || []).forEach(function(s){
+    var d = slotDate(s);
+    if (map.has(d)) map.get(d).push(s);
+  });
+  var out = [];
+  map.forEach(function(arr, d){ arr.sort(); if (arr.length) out.push([d, arr]); });
+  return out;
+}
+
+function clientWeekList(room){
+  var withSlots = slotsByDate(room).map(function(g){ return g[0]; });
+  return weekStartsFor(withSlots);
+}
+function clientWeekShift(dir){
+  var weeks = clientWeekList(C.room || {});
+  var idx = weeks.indexOf(C.weekStart);
+  var ni = idx + dir;
+  if (ni < 0 || ni >= weeks.length) return;
+  C.weekStart = weeks[ni];
+  render();
+}
+
+function clientGrid(room){
+  var weeks = clientWeekList(room);
+  if (!weeks.length) return '<div class="hintbox">열려 있는 시간이 없어요.</div>';
+  if (weeks.indexOf(C.weekStart) < 0) C.weekStart = weeks[0];
+  var ws = parseYmd(C.weekStart);
+  var allowed = {}, dateSet = {}, hmsSet = {};
+  (room.slots || []).forEach(function(s){ allowed[s] = true; hmsSet[slotHM(s)] = true; });
+  (room.dates || []).forEach(function(d){ dateSet[d] = true; });
+  var hms = Object.keys(hmsSet).sort();
+  var isHalf = hms.some(function(t){ return t.slice(3) === '30'; });
+  var today = ymd(todayDate());
+  var idx = weeks.indexOf(C.weekStart);
+  var nav = '<div class="wk-nav' + (weeks.length < 2 ? ' single' : '') + '">' +
+    '<button type="button" class="wk-btn" data-act="client-week" data-dir="-1" aria-label="이전 주"' + (idx <= 0 ? ' disabled' : '') + '>' + icon('chevron-left', 20) + '</button>' +
+    '<div class="wk-label">' + fmtRange(ws, addDays(ws, 6)) + '<small>' + (weeks.length > 1 ? (idx + 1) + ' / ' + weeks.length + '주 · ' : '') + yearLabel(ws, addDays(ws, 6)) + '</small></div>' +
+    '<button type="button" class="wk-btn" data-act="client-week" data-dir="1" aria-label="다음 주"' + (idx >= weeks.length - 1 ? ' disabled' : '') + '>' + icon('chevron-right', 20) + '</button>' +
+  '</div>';
+  var html = nav + '<div class="tb' + (isHalf ? ' u30' : '') + '" role="group" aria-label="주간 시간표">';
+  html += '<div class="tb-corner" aria-hidden="true"' + tbPos(1, 1) + '></div>';
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(ws, i), ds = ymd(d);
+    html += dayHeader({ d: d, ds: ds, we: d.getDay() === 0 || d.getDay() === 6, today: ds === today, has: !!dateSet[ds] }, false, i + 2, 1);
+  }
+  hms.forEach(function(t, r){
+    var row = r + 2;
+    html += '<div class="tb-time' + (t.slice(3) === '00' ? ' hour' : '') + '"' + tbPos(1, row) + '>' + t + '</div>';
+    for (var j = 0; j < 7; j++) {
+      var dj = addDays(ws, j), key = ymd(dj) + ' ' + t;
+      var pos = tbPos(j + 2, row);
+      if (!allowed[key]) { html += '<span class="tb-cell off" data-slot="' + key + '" data-state="off" aria-hidden="true"' + pos + '></span>'; continue; }
+      var on = C.picked.has(key);
+      html += '<button type="button" class="slot tb-cell free' + (on ? ' on' : '') + '" data-act="client-slot" data-slot="' + key + '" data-state="' + (on ? 'on' : 'free') + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + fmtSlot(key) + ' 가능"' + pos + '></button>';
+    }
+  });
+  html += '</div>';
+  html += '<div class="tb-legend"><span><i class="sw free"></i>가능한 시간</span><span><i class="sw on"></i>내가 고른 시간</span><span><i class="sw off"></i>열지 않은 시간</span></div>';
+  return html;
+}
+
+function viewClientPick(){
+  var room = C.room;
+  var groups = slotsByDate(room);
+  return '<div class="client-wrap">' +
+    '<div class="client-head">' +
+      '<div class="kicker">' + icon('calendar-check', 15) + '미팅 일정 예약</div>' +
+      '<h1 class="client-title">' + esc(room.title) + '</h1>' +
+      '<div class="client-tags"><span class="tag">' + icon('clock', 14) + room.durationMin + '분</span><span class="tag">' + icon('calendar-days', 14) + '되는 날 ' + groups.length + '일</span></div>' +
+      (room.note ? '<p class="note-box">' + esc(room.note) + '</p>' : '') +
+    '</div>' +
+    (C.recalled ? '<div class="recall">지난번에 저장한 내용을 불러왔어요. 고칠 부분만 바꾸고 다시 저장하면 돼요.</div>' : '') +
+    '<section class="card client-card">' +
+      '<h2 class="c-h2">' + icon('clock', 18) + '되는 시간을 모두 눌러 주세요</h2>' +
+      '<p class="hint">초록색 칸이 열려 있는 시간이에요. 누르면 빨간색으로 골라져요. 하나만 골라도 되고, 여러 개 골라도 돼요.</p>' +
+      '<div class="slot-area">' + clientGrid(room) + '</div>' +
+      '<div class="err" id="errSlots">' + esc(C.errors.slots || '') + '</div>' +
+    '</section>' +
+    '<section class="card">' +
+      '<h2 class="c-h2">' + icon('user', 18) + '이름을 알려 주세요</h2>' +
+      '<label class="lbl first" for="cName">' + icon('user', 14) + '이름 <span class="req" aria-hidden="true">*</span></label>' +
+      '<input id="cName" class="input" maxlength="40" autocomplete="name" placeholder="예: 김민지" value="' + esc(C.name) + '">' +
+      '<div class="err" id="errName">' + esc(C.errors.name || '') + '</div>' +
+      '<label class="lbl" for="cMemo">' + icon('message-square', 14) + '메모 <span class="opt">(선택)</span></label>' +
+      '<textarea id="cMemo" class="input" rows="2" maxlength="300" placeholder="예: 오후 3시 이후가 더 좋아요">' + esc(C.memo) + '</textarea>' +
+    '</section>' +
+    '<div class="sticky-bar"><div class="sticky-in"><span class="sum" id="clientCount">고른 시간 ' + C.picked.size + '개</span>' +
+      '<button type="button" class="btn primary lg" id="btnClientSubmit" data-act="client-submit"' + (C.submitting ? ' disabled' : '') + '>' + icon('check', 18) + (C.submitting ? '저장 중…' : '되는 시간 저장하기') + '</button></div></div>' +
+  '</div>';
+}
+
+function viewClientDone(){
+  var room = C.room;
+  var res = C.lastResult;
+  var name = (C.name || '').trim();
+  var slots = Array.from(C.picked).sort();
+  var updated = !!(res && res.updated);
+  return '<div class="client-wrap done">' +
+    '<div class="done-mark" aria-hidden="true">' + icon('check', 32) + '</div>' +
+    '<h1 class="done-title">잘 전달됐어요</h1>' +
+    '<p class="done-sub">' + (updated ? '앞서 저장한 내용을 새로 고쳐서 저장했어요.' : '고른 시간을 확인한 뒤 일정이 확정돼요.') + '</p>' +
+    '<section class="card">' +
+      '<div class="sum-row"><span class="sum-k">이름</span><span class="sum-v">' + esc(name) + '</span></div>' +
+      '<div class="sum-row col"><span class="sum-k">되는 시간 ' + slots.length + '개</span><ul class="sum-slots">' + slots.map(function(s){ return '<li>' + fmtSlot(s) + '</li>'; }).join('') + '</ul></div>' +
+      (C.memo.trim() ? '<div class="sum-row col"><span class="sum-k">메모</span><span class="sum-v">' + esc(C.memo.trim()) + '</span></div>' : '') +
+    '</section>' +
+    '<button type="button" class="btn light block" data-act="client-edit">내 선택 고치기</button>' +
+    '<p class="hint center">일정이 바뀌어야 한다면 같은 이름으로 다시 저장하면 앞서 고른 시간이 바뀌어요.</p>' +
+  '</div>';
+}
+
+function viewClientConfirmed(){
+  var room = C.room;
+  return '<div class="client-wrap done">' +
+    '<div class="done-mark" aria-hidden="true">' + icon('calendar-check', 30) + '</div>' +
+    '<h1 class="done-title">시간이 정해졌어요</h1>' +
+    '<p class="done-sub">아래 시간으로 일정이 확정됐어요.</p>' +
+    '<section class="confirm-card">' +
+      '<div class="cc-label">' + esc(room.title) + '</div>' +
+      '<div class="cc-when">' + fmtSlot(room.confirmedSlot) + '</div>' +
+      '<div class="cc-sub">' + room.durationMin + '분</div>' +
+    '</section>' +
+    (room.note ? '<p class="note-box">' + esc(room.note) + '</p>' : '') +
+  '</div>';
+}
+
+function viewClientClosed(){
+  var room = C.room;
+  return '<div class="client-wrap done">' +
+    '<div class="done-mark soft" aria-hidden="true">' + icon('clock', 30) + '</div>' +
+    '<h1 class="done-title">' + esc(room.title) + '</h1>' +
+    '<p class="done-sub">지금은 응답을 받고 있지 않아요. 요청하신 분께 직접 연락해 주세요.</p>' +
+  '</div>';
+}
+
+function viewClientError(){
+  return '<div class="client-wrap"><div class="card error-card">' +
+    '<div class="error-ico">!</div>' +
+    '<h1>일정을 불러오지 못했어요</h1>' +
+    '<p class="hint">' + esc(C.error || '잠시 뒤 다시 시도해 주세요.') + '</p>' +
+    (C.noRetry ? '' : '<button type="button" class="btn primary block" data-act="client-reload">다시 시도</button>') +
+  '</div></div>';
+}
+
+function renderClient(){
+  if (C.loading) return '<div class="client-wrap center-col"><div class="spinner"></div><p class="hint">일정을 불러오는 중…</p></div>';
+  if (C.error || !C.room) return viewClientError();
+  var room = C.room;
+  if (room.status === 'confirmed' && room.confirmedSlot) return viewClientConfirmed();
+  if (room.status === 'closed') return viewClientClosed();
+  if (C.phase === 'done') return viewClientDone();
+  return viewClientPick();
+}
+
+/* =====================================================================
+   렌더링
+   ===================================================================== */
+function render(){
+  var app = $('#app');
+  var demoBar = $('#demoBar');
+  document.body.classList.toggle('has-demo', !!S.demo);
+  if (demoBar) demoBar.hidden = !S.demo;
+  if (S.mode === 'client') {
+    document.title = (C.room ? C.room.title + ' · ' : '') + '미팅 일정 예약';
+    app.innerHTML = renderClient();
+    return;
+  }
+  document.title = 'AI 강의 일정 예약';
+  if (S.view === 'settings') { app.innerHTML = viewSettings(); return; }
+  if (S.view === 'new') { app.innerHTML = viewNew(); renderSlotArea(); updateNewSummary(); return; }
+  if (S.view === 'detail') { app.innerHTML = viewDetail(); return; }
+  app.innerHTML = viewHome();
+}
+
+/* =====================================================================
+   데이터 불러오기
+   ===================================================================== */
+async function loadRooms(){
+  if (S.demo) {
+    var d = demoCall('listRooms', {});
+    S.rooms = (d && d.rooms) || [];
+    S.roomsError = '';
+    return;
+  }
+  if (!S.apiUrl) { S.rooms = []; return; }
+  try {
+    var r = await httpCall(S.apiUrl, 'listRooms', {});
+    if (r && r.ok) {
+      S.rooms = r.rooms || [];
+      S.roomsError = '';
+      S.connected = true;
+    } else {
+      S.roomsError = (r && r.error) || '예약 일정 목록을 불러오지 못했어요.';
+      S.connected = false;
+    }
+  } catch (err) {
+    S.roomsError = (err && err.message) || '서버에 연결하지 못했어요.';
+    S.connected = false;
+  }
+}
+
+function startNew(){
+  draft = { title: '', durationMin: 60, note: '', dates: new Set(), slots: new Set(), unit: 60, weekStart: hostRange().firstWeek, paintMode: false };
+  S.view = 'new';
+  render();
+  scrollTop();
+}
+
+function syncDates(){
+  draft.dates = new Set();
+  draft.slots.forEach(function(s){ draft.dates.add(slotDate(s)); });
+}
+
+function pruneSlots(){
+  var times = {}, r = hostRange();
+  timesFor(draft.unit).forEach(function(t){ times[t] = true; });
+  Array.from(draft.slots).forEach(function(s){
+    if (!times[slotHM(s)] || slotDate(s) < r.first || slotDate(s) > r.last) draft.slots.delete(s);
+  });
+  syncDates();
+}
+
+function toggleDay(ds){
+  var times = timesFor(draft.unit), all = true;
+  for (var i = 0; i < times.length; i++) if (!draft.slots.has(ds + ' ' + times[i])) { all = false; break; }
+  times.forEach(function(t){ var k = ds + ' ' + t; if (all) draft.slots.delete(k); else draft.slots.add(k); });
+  syncDates();
+  renderSlotArea();
+}
+
+function quickDate(kind){
+  if (kind === 'clear') {
+    draft.slots.clear();
+    syncDates();
+    renderSlotArea();
+    return;
+  }
+  var t = todayDate(), r = hostRange();
+  var mon = weekStartOf(kind === 'next-week' ? addDays(t, 7) : t);
+  var times = timesFor(draft.unit), added = 0;
+  for (var i = 0; i < 7; i++) {
+    var d = addDays(mon, i), ds = ymd(d);
+    if (ds < r.first || ds > r.last) continue;
+    if (kind === 'this-week' && (d.getDay() === 0 || d.getDay() === 6)) continue;
+    times.forEach(function(tm){ draft.slots.add(ds + ' ' + tm); added++; });
+  }
+  if (!added) { toast('3주 안에 고를 수 있는 날짜가 없어요.'); return; }
+  draft.weekStart = clampHostWeek(ymd(mon));
+  syncDates();
+  renderSlotArea();
+}
+
+function shiftWeek(dir){
+  draft.weekStart = clampHostWeek(ymd(addDays(parseYmd(draft.weekStart || hostRange().firstWeek), dir * 7)));
+  renderSlotArea();
+}
+
+function setPaintMode(on){
+  draft.paintMode = !!on;
+  var btn = document.querySelector('[data-act="paint-mode"]');
+  if (btn) btn.setAttribute('aria-pressed', draft.paintMode ? 'true' : 'false');
+  var tb = document.querySelector('#slotArea .tb');
+  if (tb) tb.classList.toggle('paint-mode', draft.paintMode);
+  if (draft.paintMode) toast('손가락으로 끌어서 여러 칸을 칠할 수 있어요.');
+}
+
+function setUnit(u){
+  if (u !== 60 && u !== 30) return;
+  draft.unit = u;
+  pruneSlots();
+  $$('#segUnit button').forEach(function(b){
+    var on = Number(b.dataset.unit) === u;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  renderSlotArea();
+}
+
+function applySlotPaint(el, val){
+  var slot = el.dataset.slot;
+  if (val) draft.slots.add(slot); else draft.slots.delete(slot);
+  el.classList.toggle('on', val);
+  el.setAttribute('aria-pressed', val ? 'true' : 'false');
+  syncDates();
+}
+function tapSlot(el){
+  applySlotPaint(el, !draft.slots.has(el.dataset.slot));
+  updateNewSummary();
+}
+
+async function saveNewRoom(){
+  if (S.saving) return;
+  var title = draft.title.trim();
+  if (!title) { toast('일정 제목을 적어 주세요.'); var ft = $('#fTitle'); if (ft) ft.focus(); return; }
+  if (!draft.dates.size) { toast('되는 날짜를 하나 이상 골라 주세요.'); return; }
+  if (!draft.slots.size) { toast('되는 시간을 하나 이상 골라 주세요.'); return; }
+  S.saving = true;
+  updateNewSummary();
+  try {
+    var res = await callApi('createRoom', {
+      title: title,
+      hostName: '',
+      durationMin: draft.durationMin,
+      note: draft.note.trim(),
+      dates: Array.from(draft.dates).sort(),
+      slots: Array.from(draft.slots).sort()
+    });
+    if (!res || !res.ok) throw new Error((res && res.error) || '일정을 등록하지 못했어요. 다시 시도해 주세요.');
+    S.saving = false;
+    toast('일정을 등록했어요. 클라이언트에게 링크를 보내 보세요.');
+    await openRoom(res.roomId, res.room || null);
+  } catch (err) {
+    S.saving = false;
+    updateNewSummary();
+    toast((err && err.message) || '저장하지 못했어요. 다시 시도해 주세요.');
+  }
+}
+
+function cachedRoom(id){
+  var rooms = S.rooms || [];
+  for (var i = 0; i < rooms.length; i++) if (rooms[i] && rooms[i].roomId === id) return rooms[i];
+  return null;
+}
+
+/* 방을 열 때는 미리 받아 둔 방 정보(목록의 S.rooms, 또는 방금 만든 createRoom 응답)로
+   제목·클라이언트 링크·주간 시간표를 바로 그리고, getRoom(응답 포함)은 뒤에서 조용히 확인한다. */
+async function openRoom(id, seedRoom){
+  S.currentId = id;
+  S.view = 'detail';
+  var seed = seedRoom || cachedRoom(id) || null;
+  S.room = seed;
+  S.responses = [];
+  S.detailSnap = '';
+  S.detailError = '';
+  S.lastRefresh = '';
+  S.confirmDelete = false;
+  S.detailLoading = !seed;      // 미리 받아 둔 방 정보가 있으면 스피너 없이 바로 내용 표시
+  S.detailRefreshing = true;    // 뒤에서 getRoom으로 최신 정보 확인 중
+  render();
+  scrollTop();
+  await refreshRoom(!seed, false);
+}
+
+var detailRefreshSeq = 0;
+async function refreshRoom(initial, announce){
+  var id = S.currentId;
+  if (!id) return;
+  var seq = ++detailRefreshSeq;
+  S.detailRefreshing = true;
+  S.detailError = '';
+  paintDetailRefresh();
+  try {
+    var r = await callApi('getRoom', { roomId: id });
+    if (seq !== detailRefreshSeq || S.view !== 'detail' || S.currentId !== id) return;
+    if (!r || !r.ok) {
+      var rmsg = (r && r.error) || '예약 일정을 불러오지 못했어요.';
+      if ((r && r.code === 'room_not_found') || initial || !S.room) {
+        S.room = null;
+        S.responses = [];
+        S.detailError = rmsg;
+        S.detailLoading = false;
+        S.detailRefreshing = false;
+        render();
+      } else {
+        // 미리 보여 준 내용은 그대로 두고, 확인 실패만 조용히 알린다
+        S.detailRefreshing = false;
+        S.detailError = rmsg;
+        paintDetailRefresh();
+        if (announce) toast(rmsg);
+      }
+      return;
+    }
+    var snap = JSON.stringify([r.room, r.responses]);
+    var changed = snap !== S.detailSnap;
+    S.room = r.room;
+    S.responses = r.responses || [];
+    S.detailSnap = snap;
+    S.detailError = '';
+    S.detailLoading = false;
+    S.lastRefresh = new Date().toISOString();
+    if (changed || initial || announce) {
+      S.detailRefreshing = false;
+      render();
+    } else {
+      S.detailRefreshing = false;
+      paintDetailRefresh();
+    }
+    if (announce) toast('새로 불러왔어요.');
+  } catch (err) {
+    if (seq !== detailRefreshSeq || S.view !== 'detail' || S.currentId !== id) return;
+    S.detailRefreshing = false;
+    var msg = (err && err.message) || '예약 일정을 불러오지 못했어요.';
+    if (initial || !S.room) {
+      S.room = null;
+      S.responses = [];
+      S.detailError = msg;
+      S.detailLoading = false;
+      render();
+    } else {
+      S.detailError = msg;
+      paintDetailRefresh();
+      if (announce) toast(msg);
+    }
+  }
+}
+
+async function doConfirmSlot(slot){
+  if (S.busy || !slot) return;
+  S.busy = true;
+  try {
+    var r = await callApi('confirmSlot', { roomId: S.currentId, confirmedSlot: slot });
+    if (!r || !r.ok) throw new Error((r && r.error) || '확정하지 못했어요.');
+    S.room = r.room;
+    var g = await callApi('getRoom', { roomId: S.currentId });
+    if (g && g.ok) {
+      S.room = g.room; S.responses = g.responses || [];
+      S.detailSnap = JSON.stringify([g.room, g.responses]);
+      S.lastRefresh = new Date().toISOString();
+    }
+    S.busy = false;
+    render();
+    toast('확정했어요. 클라이언트에게 안내 문구를 보내 보세요.');
+  } catch (err) {
+    S.busy = false;
+    toast((err && err.message) || '확정하지 못했어요.');
+  }
+}
+
+async function doUpdateRoom(patch, okMsg){
+  if (S.busy) return;
+  S.busy = true;
+  try {
+    var body = { roomId: S.currentId };
+    for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) body[k] = patch[k];
+    var r = await callApi('updateRoom', body);
+    if (!r || !r.ok) throw new Error((r && r.error) || '바꾸지 못했어요.');
+    S.room = r.room;
+    if (r.responses) S.responses = r.responses;
+    S.detailSnap = JSON.stringify([S.room, S.responses]);
+    S.lastRefresh = new Date().toISOString();
+    S.confirmDelete = false;
+    S.busy = false;
+    render();
+    if (okMsg) toast(okMsg);
+  } catch (err) {
+    S.busy = false;
+    toast((err && err.message) || '바꾸지 못했어요.');
+  }
+}
+
+async function doDeleteRoom(){
+  if (S.busy) return;
+  S.busy = true;
+  try {
+    var r = await callApi('deleteRoom', { roomId: S.currentId });
+    if (!r || !r.ok) throw new Error((r && r.error) || '삭제하지 못했어요.');
+    S.busy = false;
+    S.view = 'home';
+    S.room = null;
+    S.responses = [];
+    S.confirmDelete = false;
+    S.currentId = '';
+    await loadRooms();
+    render();
+    toast('일정을 삭제했어요.');
+  } catch (err) {
+    S.busy = false;
+    toast((err && err.message) || '삭제하지 못했어요.');
+  }
+}
+
+async function doConnect(raw){
+  var url = normUrl(raw);
+  S.connError = '';
+  if (!url) {
+    S.connError = '웹앱 주소를 붙여넣어 주세요. https://script.google.com/…/exec 꼴이어야 해요.';
+    render();
+    return;
+  }
+  var btn = $('#btnConnect');
+  if (btn) { btn.disabled = true; btn.textContent = '연결 확인 중…'; }
+  try {
+    var r = await httpCall(url, 'ping', {});
+    if (!r || !r.ok) {
+      S.connError = '연결하지 못했어요: ' + ((r && r.error) || '응답이 올바르지 않아요.');
+      render();
+      return;
+    }
+    lsSet(LS.api, url);
+    S.apiUrl = url;
+    S.apiInput = url;
+    S.demo = false;
+    S.connected = true;
+    S.connInfo = r;
+    S.connError = '';
+    S.view = 'home';
+    S.roomsLoading = true;
+    await loadRooms();
+    S.roomsLoading = false;
+    render();
+    toast('연결됐어요. 이제 일정을 등록할 수 있어요.');
+  } catch (err) {
+    S.connError = (err && err.message) || '연결하지 못했어요. 주소를 다시 확인해 주세요.';
+    render();
+  }
+}
+
+/* ---------------- 공유 링크 · 카톡 문구 · 복사 ---------------- */
+function buildShareLink(room){
+  var base = location.origin + location.pathname;
+  if (S.demo) return base + '?room=' + encodeURIComponent(room.roomId) + '&demo=1';
+  return base + '?room=' + encodeURIComponent(room.roomId) + '&api=' + encodeURIComponent(S.apiUrl);
+}
+function buildKakaoText(room){
+  var lines = [];
+  lines.push("'" + room.title + "' 일정이 이렇게 정해졌어요.");
+  lines.push('');
+  lines.push('일시: ' + fmtSlot(room.confirmedSlot) + ' (' + room.durationMin + '분)');
+  if (room.note) lines.push('안내: ' + room.note);
+  lines.push('');
+  lines.push('그때 뵙겠습니다.');
+  return lines.join('\n');
+}
+async function copyText(text){
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e3) { return false; }
+}
+
+/* 복사 성공 순간에만 버튼 아이콘을 copy → check로 잠깐 바꿨다가 되돌린다. */
+function flashCopied(btn){
+  if (!btn) return;
+  var act = btn.getAttribute('data-act') || '';
+  var orig = btn.innerHTML;
+  if (btn._copiedTimer) clearTimeout(btn._copiedTimer);
+  btn.innerHTML = icon('check', 16) + '복사했어요';
+  btn.setAttribute('data-copied', '1');
+  btn._copiedTimer = setTimeout(function(){
+    if (btn.isConnected && (btn.getAttribute('data-act') || '') === act) {
+      btn.innerHTML = orig;
+      btn.removeAttribute('data-copied');
+    }
+  }, 2200);
+}
+
+/* =====================================================================
+   클라이언트 동작
+   ===================================================================== */
+function restoreClientDraft(){
+  C.picked = new Set();
+  C.recalled = false;
+  var raw = lsGet(LS.resp(C.room.roomId));
+  if (!raw) return;
+  try {
+    var d = JSON.parse(raw);
+    if (!d) return;
+    C.name = d.name || '';
+    C.contact = '';
+    C.memo = d.memo || '';
+    var allowed = {};
+    (C.room.slots || []).forEach(function(s){ allowed[s] = true; });
+    (d.selectedSlots || []).forEach(function(s){ if (allowed[s]) C.picked.add(s); });
+    if (C.name || C.picked.size || C.memo) C.recalled = true;
+  } catch (e) {}
+}
+
+async function initClient(){
+  C.loading = true; C.error = ''; C.noRetry = false; C.phase = 'pick'; C.room = null; C.errors = {}; C.weekStart = '';
+  render();
+  if (!S.apiUrl && !S.demo) {
+    C.loading = false;
+    C.error = '링크에 서버 주소가 빠져 있어요. 주최자에게 받은 링크를 그대로 다시 열어 주세요.';
+    C.noRetry = true;
+    render();
+    return;
+  }
+  try {
+    var r = S.demo ? demoCall('getRoom', { roomId: S.roomId }) : await httpCall(S.apiUrl, 'getRoom', { roomId: S.roomId });
+    if (!r || !r.ok) {
+      C.loading = false;
+      C.error = (r && r.error) || '일정을 불러오지 못했어요.';
+      if (r && r.code === 'room_not_found') C.noRetry = false;
+      render();
+      return;
+    }
+    C.room = r.room;
+    C.loading = false;
+    restoreClientDraft();
+    render();
+  } catch (err) {
+    C.loading = false;
+    C.error = (err && err.message) || '일정을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.';
+    render();
+  }
+}
+
+function clientToggleSlot(slot, el){
+  if (C.picked.has(slot)) C.picked.delete(slot); else C.picked.add(slot);
+  var on = C.picked.has(slot);
+  el.classList.toggle('on', on);
+  el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  updateClientCount();
+  if (C.errors.slots) {
+    C.errors.slots = '';
+    var e = $('#errSlots');
+    if (e) e.textContent = '';
+  }
+}
+function updateClientCount(){
+  var el = $('#clientCount');
+  if (el) el.textContent = '고른 시간 ' + C.picked.size + '개';
+}
+
+async function clientSubmit(){
+  if (C.submitting) return;
+  var name = (C.name || '').trim();
+  C.errors = {};
+  if (!name) C.errors.name = '이름을 적어 주세요.';
+  if (!C.picked.size) C.errors.slots = '되는 시간을 하나 이상 골라 주세요.';
+  if (C.errors.name || C.errors.slots) {
+    var eN = $('#errName'), eS = $('#errSlots');
+    if (eN) eN.textContent = C.errors.name || '';
+    if (eS) eS.textContent = C.errors.slots || '';
+    if (C.errors.name) { var i = $('#cName'); if (i) i.focus(); }
+    else if (eS) { try { eS.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    return;
+  }
+  C.submitting = true;
+  var btn = $('#btnClientSubmit');
+  if (btn) { btn.disabled = true; btn.innerHTML = icon('check', 18) + '저장 중…'; }
+  try {
+    var payload = {
+      roomId: C.room.roomId, clientName: name,
+      clientContact: '', memo: (C.memo || '').trim(),
+      selectedSlots: Array.from(C.picked).sort()
+    };
+    var res = S.demo ? demoCall('submitResponse', payload) : await httpCall(S.apiUrl, 'submitResponse', payload);
+    if (!res || !res.ok) throw new Error((res && res.error) || '저장하지 못했어요. 다시 시도해 주세요.');
+    C.lastResult = res;
+    C.phase = 'done';
+    C.submitting = false;
+    lsSet(LS.resp(C.room.roomId), JSON.stringify({ name: name, contact: '', memo: (C.memo || '').trim(), selectedSlots: Array.from(C.picked).sort(), at: new Date().toISOString() }));
+    render();
+    scrollTop();
+  } catch (err) {
+    C.submitting = false;
+    var msg = (err && err.message) || '저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+    if (btn && document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = icon('check', 18) + '되는 시간 저장하기'; }
+    toast(msg);
+    if (/확정|닫|찾을 수 없/.test(msg)) {
+      // 방 상태가 바뀐 것 같으면 다시 불러온다
+      try {
+        var g = await (S.demo ? Promise.resolve(demoCall('getRoom', { roomId: S.roomId })) : httpCall(S.apiUrl, 'getRoom', { roomId: S.roomId }));
+        if (g && g.ok) { C.room = g.room; C.loading = false; }
+      } catch (e) {}
+      render();
+    }
+  }
+}
+
+/* =====================================================================
+   이벤트 처리
+   ===================================================================== */
+async function handleAct(act, el){
+  switch (act) {
+    case 'go-settings':
+      S.view = 'settings'; S.apiInput = S.apiUrl; S.connError = ''; render(); scrollTop(); break;
+    case 'back-home':
+      if (S.view !== 'home') {
+        S.view = 'home'; S.confirmDelete = false; S.detailRefreshing = false; S.detailLoading = false; S.detailError = ''; render(); scrollTop();
+        if (S.apiUrl || S.demo) { await loadRooms(); if (S.view === 'home') render(); }
+      }
+      break;
+    case 'refresh-rooms':
+      S.roomsLoading = true; S.roomsError = ''; render();
+      await loadRooms(); S.roomsLoading = false; render();
+      break;
+    case 'new-room':
+      startNew(); break;
+    case 'open-room':
+      await openRoom(el.dataset.room); break;
+    case 'connect':
+      await doConnect(S.apiInput); break;
+    case 'disconnect':
+      lsDel(LS.api); S.apiUrl = ''; S.apiInput = ''; S.connected = false; S.connInfo = null;
+      S.rooms = []; S.roomsError = ''; S.demo = false; S.view = 'home'; render(); toast('연결을 해제했어요.'); break;
+    case 'demo-start':
+      S.demo = true; S.view = 'home'; S.roomsLoading = true; S.roomsError = ''; setUrlDemo(true); render();
+      await loadRooms(); S.roomsLoading = false; render();
+      toast('미리보기예요. 실제 서버에는 저장되지 않아요.'); break;
+    case 'demo-stop':
+      S.demo = false; setUrlDemo(false); S.view = 'home'; S.rooms = []; S.roomsError = ''; render();
+      if (S.apiUrl) { S.roomsLoading = true; render(); await loadRooms(); S.roomsLoading = false; render(); }
+      break;
+    case 'col-toggle':
+      toggleDay(el.dataset.date); break;
+    case 'week-prev':
+      shiftWeek(-1); break;
+    case 'week-next':
+      shiftWeek(1); break;
+    case 'paint-mode':
+      setPaintMode(!draft.paintMode); break;
+    case 'quick-date':
+      quickDate(el.dataset.kind); break;
+    case 'unit':
+      setUnit(Number(el.dataset.unit)); break;
+    case 'duration':
+      draft.durationMin = Number(el.dataset.min);
+      $$('#durChips .chip').forEach(function(c){ c.classList.toggle('on', Number(c.dataset.min) === draft.durationMin); });
+      break;
+    case 'save-room':
+      await saveNewRoom(); break;
+    case 'copy-share': {
+      var okShare = await copyText(buildShareLink(S.room));
+      if (okShare) flashCopied(el);
+      toast(okShare ? '링크를 복사했어요. 클라이언트에게 보내 보세요.' : '복사가 안 됐어요. 링크를 길게 눌러 직접 복사해 주세요.');
+      break; }
+    case 'refresh-room':
+      if (!S.room) { S.detailLoading = true; S.detailError = ''; render(); }
+      await refreshRoom(!S.room, true); break;
+    case 'confirm-slot':
+      await doConfirmSlot(el.dataset.slot); break;
+    case 'copy-kakao': {
+      var okKakao = await copyText(buildKakaoText(S.room));
+      if (okKakao) flashCopied(el);
+      toast(okKakao ? '확정 안내 문구를 복사했어요. 카톡에 붙여넣어 보내세요.' : '복사가 안 됐어요. 다시 한 번 눌러 주세요.');
+      break; }
+    case 'unconfirm':
+      await doUpdateRoom({ status: 'open' }, '확정을 취소했어요. 다시 응답을 받아요.'); break;
+    case 'close-room':
+      await doUpdateRoom({ status: 'closed' }, '응답을 멈췄어요. 다시 받을 수도 있어요.'); break;
+    case 'reopen-room':
+      await doUpdateRoom({ status: 'open' }, '다시 응답을 받아요.'); break;
+    case 'ask-delete':
+      S.confirmDelete = true; render(); break;
+    case 'cancel-delete':
+      S.confirmDelete = false; render(); break;
+    case 'delete-room':
+      await doDeleteRoom(); break;
+    case 'client-slot':
+      clientToggleSlot(el.dataset.slot, el); break;
+    case 'client-week':
+      clientWeekShift(Number(el.dataset.dir)); break;
+    case 'client-submit':
+      await clientSubmit(); break;
+    case 'client-edit':
+      C.phase = 'pick'; C.errors = {}; render(); scrollTop(); break;
+    case 'client-reload':
+      await initClient(); break;
+    default: break;
+  }
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  // 주최자 시간칸: 끌어 칠하기는 pointerdown에서 처리했으니 클릭은 건너뛴다
+  var hostSlot = t.closest('#slotArea .tb-cell[data-slot]');
+  if (hostSlot) {
+    if (Date.now() - lastSlotPointerAt > 450) tapSlot(hostSlot);
+    return;
+  }
+  var el = t.closest('[data-act]');
+  if (!el || el.disabled) return;
+  e.preventDefault();
+  handleAct(el.dataset.act, el).catch(function(err){
+    console.error(err);
+    toast((err && err.message) || '문제가 생겼어요. 다시 시도해 주세요.');
+  });
+});
+
+/* 시간칸 끌어서 칠하기 — 마우스는 항상, 터치는 ‘끌어서 칠하기’를 켰을 때 */
+function slotCellFromPoint(x, y){
+  var n = document.elementFromPoint(x, y);
+  return (n && n.closest) ? n.closest('#slotArea .tb-cell[data-slot]') : null;
+}
+document.addEventListener('pointerdown', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var el = t.closest('#slotArea .tb-cell[data-slot]');
+  if (!el) return;
+  if (e.pointerType === 'mouse') {
+    if (e.button !== 0) return;
+  } else if (!draft.paintMode) {
+    return;
+  }
+  e.preventDefault();
+  lastSlotPointerAt = Date.now();
+  dragSlot = { val: !draft.slots.has(el.dataset.slot) };
+  applySlotPaint(el, dragSlot.val);
+  updateNewSummary();
+});
+document.addEventListener('pointermove', function(e){
+  if (!dragSlot) return;
+  if (e.pointerType === 'mouse' && e.buttons === 0) { dragSlot = null; updateNewSummary(); return; }
+  if (e.pointerType !== 'mouse' && e.cancelable) e.preventDefault();
+  var el = slotCellFromPoint(e.clientX, e.clientY);
+  if (!el) return;
+  var want = dragSlot.val;
+  if (el.classList.contains('on') !== want) {
+    applySlotPaint(el, want);
+    updateNewSummary();
+  }
+});
+window.addEventListener('pointerup', function(){
+  if (dragSlot) { dragSlot = null; updateNewSummary(); }
+});
+window.addEventListener('pointercancel', function(){
+  if (dragSlot) { dragSlot = null; updateNewSummary(); }
+});
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if (!t || !t.id) return;
+  switch (t.id) {
+    case 'fTitle': draft.title = t.value; updateNewSummary(); break;
+    case 'fNote': draft.note = t.value; break;
+    case 'apiInput': S.apiInput = t.value; break;
+    case 'cName':
+      C.name = t.value;
+      if (C.errors.name) { C.errors.name = ''; var eN = $('#errName'); if (eN) eN.textContent = ''; }
+      break;
+    case 'cMemo': C.memo = t.value; break;
+    default: break;
+  }
+});
+
+/* 서버 자동 새로고침 (결과 화면 열려 있을 때 15초마다) */
+setInterval(function(){
+  if (S.mode === 'host' && S.view === 'detail' && S.currentId && S.room && !S.busy && !S.detailRefreshing && !document.hidden && (S.apiUrl || S.demo)) {
+    refreshRoom(false, false);
+  }
+}, 15000);
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && S.mode === 'host' && S.view === 'detail' && S.currentId && S.room && !S.busy && !S.detailRefreshing && (S.apiUrl || S.demo)) refreshRoom(false, false);
+});
+window.addEventListener('online', function(){
+  if (S.mode === 'host' && S.view === 'detail' && S.currentId && S.room && !S.busy && !S.detailRefreshing && (S.apiUrl || S.demo)) refreshRoom(false, false);
+});
+
+/* =====================================================================
+   시작
+   ===================================================================== */
+async function init(){
+  var q = new URLSearchParams(location.search);
+  var qRoom = q.get('room');
+  var qApi = q.get('api');
+  var qDemo = q.get('demo') === '1';
+  var savedApi = lsGet(LS.api);
+
+  if (qRoom) {
+    S.mode = 'client';
+    S.roomId = qRoom;
+    S.demo = qDemo;
+    S.apiUrl = qDemo ? '' : (qApi || savedApi || DEFAULT_API_URL);
+    await initClient();
+    return;
+  }
+
+  S.mode = 'host';
+  /* ?api=… 로 열면 주최자 화면에서도 자동 저장·자동 연결 (주소는 주소창에서 지움) */
+  if (!qDemo && qApi) {
+    var cleanQApi = normUrl(qApi);
+    if (cleanQApi) {
+      savedApi = cleanQApi;
+      lsSet(LS.api, cleanQApi);
+      try { if (location.protocol !== 'file:') history.replaceState(null, '', location.pathname); } catch(e){}
+    }
+  }
+  S.apiUrl = savedApi || DEFAULT_API_URL;
+  S.demo = qDemo;
+  S.view = 'home';
+  S.connected = false;
+  if (S.demo) {
+    S.roomsLoading = true; render();
+    await loadRooms(); S.roomsLoading = false; render();
+  } else if (S.apiUrl) {
+    S.roomsLoading = true; render();
+    await loadRooms(); S.roomsLoading = false; render();
+  } else {
+    render();
+  }
+}
+
+init();
+})();
+</script>
+</body>
+</html>
