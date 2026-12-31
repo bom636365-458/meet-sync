@@ -131,12 +131,19 @@ textarea.input{resize:vertical;min-height:78px;line-height:1.5}
 .home-actions{display:flex;gap:8px;margin-left:auto}
 .room-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 @media(min-width:760px){.room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.room-card{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;min-height:44px;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s}
+.room-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;column-gap:2px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 8px 16px 16px;min-height:44px;-webkit-tap-highlight-color:transparent;transition:border-color .15s,box-shadow .15s;cursor:pointer}
 .room-card:hover{border-color:var(--accent-line);box-shadow:0 2px 10px rgba(17,24,39,.05)}
+.room-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .room-card.responded{border-color:#B8D6C2;border-left:3px solid #6FA482;padding-left:14px}
 .room-card.responded:hover{border-color:#8FB99D}
-.rc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.rc-date{font-size:13px;color:var(--muted);white-space:nowrap}
+.rc-body{min-width:0}
+.rc-del{width:44px;height:44px;margin:-9px 0 0 0;padding:0;border:none;border-radius:12px;background:transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;flex:none;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.rc-del:hover{background:var(--danger-soft);color:var(--danger)}
+.rc-del:active{background:var(--danger-line);color:var(--danger-ink)}
+.rc-del:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rc-del:disabled{opacity:.45;cursor:not-allowed}
+.rc-top{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap;margin-bottom:8px}
+.rc-date{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:auto}
 .rc-title{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
 .rc-main{margin-top:8px;font-size:15px;font-weight:600;color:var(--ink-2)}
 .rc-main.muted{color:var(--muted);font-weight:500}
@@ -322,6 +329,21 @@ button.tb-cell.free:hover{background:#D0E6D7;border-color:#6FA482}
 .spinner{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite;margin:0 auto 10px}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* ---------- home card confirm modal ---------- */
+.modal-backdrop{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+.modal{width:100%;max-width:400px;background:#fff;border-radius:20px;padding:20px 18px 18px;box-shadow:0 18px 50px rgba(15,23,42,.3);outline:none;text-align:left}
+.modal-ico{width:44px;height:44px;border-radius:14px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.modal-title{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.modal-sub{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.modal-room{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+.modal-room-title{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere}
+.modal-room-meta{font-size:13px;color:var(--muted);line-height:1.5}
+.modal-room-id{font-size:12.5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;line-height:1.5}
+.modal-warn{margin-top:12px;padding:11px 13px;border-radius:12px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger-ink);font-size:14px;font-weight:600;line-height:1.5}
+.modal-err{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--danger-soft);border:1px solid var(--danger-line);color:var(--danger-ink);font-size:13.5px;font-weight:600;line-height:1.45}
+.modal-actions{display:flex;gap:8px;margin-top:18px}
+.modal-actions .btn{flex:1 1 0;min-width:0}
+
 /* ---------- demo bar & toast ---------- */
 .demo-bar{position:fixed;top:0;left:0;right:0;z-index:50;height:36px;display:flex;align-items:center;justify-content:center;background:#111827;color:#fff;font-size:13px;font-weight:700;letter-spacing:-.01em;padding:0 12px;text-align:center}
 .demo-bar[hidden]{display:none}
@@ -397,6 +419,7 @@ var S = {
   mode: 'host', view: 'home', demo: false,
   apiUrl: '', apiInput: '', connected: false, connInfo: null, connError: '',
   rooms: [], roomsLoading: false, roomsError: '',
+  pendingDelete: '', deleting: false, deleteError: '',
   currentId: '', room: null, responses: [], detailLoading: false, detailRefreshing: false, detailError: '', detailSnap: '', lastRefresh: '', confirmDelete: false,
   busy: false, saving: false, roomId: ''
 };
@@ -757,12 +780,42 @@ function roomCard(room){
   else if (room.responseCount > 0) main = '<div class="rc-main">응답 ' + room.responseCount + '명</div>';
   else main = '<div class="rc-main muted">아직 응답 없음</div>';
   var sub = (room.lastResponseAt ? (room.durationMin + '분 · 마지막 응답 ' + fmtStamp(room.lastResponseAt)) : (room.durationMin + '분 · ' + fmtStamp(room.createdAt) + ' 만듦')) + ' · ' + room.roomId;
-  return '<button type="button" class="room-card' + (hasResp ? ' responded' : '') + '" data-act="open-room" data-room="' + esc(room.roomId) + '">' +
-    '<div class="rc-top">' + statusBadge(st, hasResp) + '<span class="rc-date">' + esc(firstDate) + '</span></div>' +
-    '<div class="rc-title">' + esc(room.title) + '</div>' +
-    main +
-    '<div class="rc-sub">' + esc(sub) + '</div>' +
-  '</button>';
+  return '<div class="room-card' + (hasResp ? ' responded' : '') + '" role="button" tabindex="0" data-act="open-room" data-room="' + esc(room.roomId) + '">' +
+    '<div class="rc-body">' +
+      '<div class="rc-top">' + statusBadge(st, hasResp) + '<span class="rc-date">' + esc(firstDate) + '</span></div>' +
+      '<div class="rc-title">' + esc(room.title) + '</div>' +
+      main +
+      '<div class="rc-sub">' + esc(sub) + '</div>' +
+    '</div>' +
+    '<button type="button" class="rc-del" data-act="ask-home-delete" data-room="' + esc(room.roomId) + '" aria-label="' + esc(room.title) + ' 삭제" title="삭제">' + icon('trash-2', 18) + '</button>' +
+  '</div>';
+}
+
+/* 홈 카드 삭제 확인 모달 — 제목이 같은 방이 여러 개라 ID·만든 날짜·응답 여부를 함께 보여 준다. */
+function deleteModal(room){
+  var rc = Number(room.responseCount || 0);
+  var datesInfo = (room.dates && room.dates.length) ? fmtDate(room.dates[0]) + (room.dates.length > 1 ? ' 외 ' + (room.dates.length - 1) + '일' : '') : '';
+  var created = fmtStamp(room.createdAt);
+  var meta = [created ? created + ' 만듦' : '', datesInfo].filter(Boolean).join(' · ');
+  var busy = S.deleting;
+  return '<div class="modal-backdrop" data-act="cancel-home-delete">' +
+    '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="delModalTitle" tabindex="-1" data-act="modal-noop">' +
+      '<div class="modal-ico">' + icon('trash-2', 20) + '</div>' +
+      '<h2 class="modal-title" id="delModalTitle">일정을 삭제할까요?</h2>' +
+      '<p class="modal-sub">삭제하면 목록에서 사라지고 링크로도 열 수 없게 돼요.</p>' +
+      '<div class="modal-room">' +
+        '<div class="modal-room-title">' + esc(room.title) + '</div>' +
+        (meta ? '<div class="modal-room-meta">' + esc(meta) + '</div>' : '') +
+        '<div class="modal-room-id">' + esc(room.roomId) + '</div>' +
+      '</div>' +
+      (rc > 0 ? '<div class="modal-warn">응답 ' + rc + '명이 저장되어 있어요. 삭제하면 복구할 수 없어요.</div>' : '') +
+      (S.deleteError ? '<div class="modal-err" role="alert">' + esc(S.deleteError) + '</div>' : '') +
+      '<div class="modal-actions">' +
+        '<button type="button" class="btn light" data-act="cancel-home-delete"' + (busy ? ' disabled' : '') + '>취소</button>' +
+        '<button type="button" class="btn danger" data-act="confirm-home-delete"' + (busy ? ' disabled' : '') + '>' + icon('trash-2', 16) + (busy ? '삭제 중…' : '삭제') + '</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
 }
 
 function viewHome(){
@@ -781,6 +834,7 @@ function viewHome(){
     listHtml = '<div class="room-grid">' + rooms.map(roomCard).join('') + '</div>';
   }
   var foot = S.demo ? '미리보기 저장소를 쓰고 있어요. 실제 구글 시트에는 저장되지 않아요.' : '데이터는 구글 시트 「클라이언트 약속 시간 조율」에 저장돼요.';
+  var pending = S.pendingDelete ? (rooms.filter(function(r){ return r && r.roomId === S.pendingDelete; })[0] || null) : null;
   return top + '<main class="wrap wide">' +
     '<div class="home-head">' +
       '<div><h1 class="home-title">예약 일정 목록</h1><p class="home-sub">되는 시간을 보내고, 겹치는 시간을 골라 확정하세요.</p></div>' +
@@ -788,7 +842,8 @@ function viewHome(){
     '</div>' +
     listHtml +
     '<p class="foot-note">' + foot + '</p>' +
-  '</main>';
+  '</main>' +
+  (pending ? deleteModal(pending) : '');
 }
 
 function viewSettings(){
@@ -1397,6 +1452,8 @@ async function loadRooms(){
 }
 
 function startNew(){
+  S.pendingDelete = '';
+  S.deleteError = '';
   draft = { title: '', durationMin: 60, note: '', dates: new Set(), slots: new Set(), unit: 60, weekStart: hostRange().firstWeek, paintMode: false };
   S.view = 'new';
   render();
@@ -1522,6 +1579,8 @@ function cachedRoom(id){
 /* 방을 열 때는 미리 받아 둔 방 정보(목록의 S.rooms, 또는 방금 만든 createRoom 응답)로
    제목·클라이언트 링크·주간 시간표를 바로 그리고, getRoom(응답 포함)은 뒤에서 조용히 확인한다. */
 async function openRoom(id, seedRoom){
+  S.pendingDelete = '';
+  S.deleteError = '';
   S.currentId = id;
   S.view = 'detail';
   var seed = seedRoom || cachedRoom(id) || null;
@@ -1663,6 +1722,41 @@ async function doDeleteRoom(){
   } catch (err) {
     S.busy = false;
     toast((err && err.message) || '삭제하지 못했어요.');
+  }
+}
+
+/* 홈 카드 휴지통 — 확인 모달에서 [삭제]를 누르면 deleteRoom → 성공하면 목록에서 바로 카드를 없앤다. */
+function focusDeleteModal(){
+  var m = document.querySelector('.modal');
+  if (m) { try { m.focus({ preventScroll: true }); } catch(e){} }
+}
+function closeHomeDelete(){
+  if (S.deleting) return;
+  S.pendingDelete = '';
+  S.deleteError = '';
+  render();
+}
+async function doHomeDelete(){
+  if (S.deleting || !S.pendingDelete) return;
+  var id = S.pendingDelete;
+  S.deleting = true;
+  S.deleteError = '';
+  render();
+  focusDeleteModal();
+  try {
+    var r = await callApi('deleteRoom', { roomId: id });
+    if (!r || !r.ok) throw new Error((r && r.error) || '삭제하지 못했어요.');
+    S.deleting = false;
+    S.pendingDelete = '';
+    S.rooms = (S.rooms || []).filter(function(x){ return !x || x.roomId !== id; });
+    render();
+    toast('삭제했어요');
+  } catch (err) {
+    S.deleting = false;
+    S.deleteError = (err && err.message) || '삭제하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    render();
+    focusDeleteModal();
+    toast(S.deleteError);
   }
 }
 
@@ -1879,10 +1973,10 @@ async function clientSubmit(){
 async function handleAct(act, el){
   switch (act) {
     case 'go-settings':
-      S.view = 'settings'; S.apiInput = S.apiUrl; S.connError = ''; render(); scrollTop(); break;
+      S.pendingDelete = ''; S.deleteError = ''; S.view = 'settings'; S.apiInput = S.apiUrl; S.connError = ''; render(); scrollTop(); break;
     case 'back-home':
       if (S.view !== 'home') {
-        S.view = 'home'; S.confirmDelete = false; S.detailRefreshing = false; S.detailLoading = false; S.detailError = ''; render(); scrollTop();
+        S.view = 'home'; S.confirmDelete = false; S.pendingDelete = ''; S.deleteError = ''; S.detailRefreshing = false; S.detailLoading = false; S.detailError = ''; render(); scrollTop();
         if (S.apiUrl || S.demo) { await loadRooms(); if (S.view === 'home') render(); }
       }
       break;
@@ -1952,6 +2046,17 @@ async function handleAct(act, el){
       S.confirmDelete = false; render(); break;
     case 'delete-room':
       await doDeleteRoom(); break;
+    case 'ask-home-delete':
+      if (S.deleting) break;
+      S.pendingDelete = el.dataset.room || '';
+      S.deleteError = '';
+      render(); focusDeleteModal(); break;
+    case 'cancel-home-delete':
+      closeHomeDelete(); break;
+    case 'confirm-home-delete':
+      await doHomeDelete(); break;
+    case 'modal-noop':
+      break;
     case 'client-slot':
       clientToggleSlot(el.dataset.slot, el); break;
     case 'client-week':
@@ -1965,6 +2070,33 @@ async function handleAct(act, el){
     default: break;
   }
 }
+
+/* 홈 카드의 휴지통 버튼 — 캡처 단계에서 stopPropagation()으로 끊어 카드(open-room)가 열리지 않게 한다. */
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if (!t || !t.closest) return;
+  var del = t.closest('.rc-del');
+  if (!del) return;
+  e.stopPropagation();
+  e.preventDefault();
+  if (del.disabled) return;
+  handleAct(del.dataset.act, del).catch(function(err){
+    console.error(err);
+    toast((err && err.message) || '문제가 생겼어요. 다시 시도해 주세요.');
+  });
+}, true);
+
+document.addEventListener('keydown', function(e){
+  if (S.mode !== 'host') return;
+  if (e.key === 'Escape' && S.pendingDelete && !S.deleting) { e.preventDefault(); closeHomeDelete(); return; }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('room-card') && e.target.dataset.act === 'open-room') {
+    e.preventDefault();
+    handleAct('open-room', e.target).catch(function(err){
+      console.error(err);
+      toast((err && err.message) || '문제가 생겼어요. 다시 시도해 주세요.');
+    });
+  }
+});
 
 document.addEventListener('click', function(e){
   var t = e.target;
